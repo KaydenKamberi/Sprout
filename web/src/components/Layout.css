@@ -1,54 +1,142 @@
-/* Shared shell styling. Colors live in variables here so Design (D3/D4) can
-   retheme the whole dashboard by changing this block only. */
+/* App frame: centred logo header, vine sidebar, scrolling main area. */
 
-:root {
-  --color-text: #1c1c1c;
-  --color-text-muted: #5a5a5a;
-  --color-nav-bg: #f4f4f0;
-  --color-link: #2f6f3e;
-  --color-surface: #ffffff;
-  --color-border: #dddddd;
+.app-frame {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.layout {
-  min-height: 100vh;
-  color: var(--color-text);
-  background: var(--color-surface);
-  font-family: system-ui, sans-serif;
+.app-header {
+  height: 88px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  position: relative;
 }
 
-.layout-nav {
+.logo {
+  font-family: "Pacifico", cursive;
+  font-size: 34px;
+  color: var(--accent);
+}
+
+.theme-toggle {
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--sidebar);
+  color: var(--muted);
+  font: 500 13.5px "Inter", sans-serif;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.frame {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 230px;
+  flex: none;
+  background: var(--sidebar);
+  border-right: 1px solid var(--edge);
+  position: relative;
+  overflow: hidden;
+}
+
+.vine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 110px;
+}
+
+.vine .stem {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.95;
+}
+
+.vine .leaf .blade {
+  fill: var(--leaf2);
+  opacity: 0.8;
+  stroke: none;
+}
+
+.vine .leaf .vein {
+  fill: none;
+  stroke: var(--sidebar);
+  stroke-width: 1.1;
+  opacity: 0.7;
+}
+
+.vine .leaf.current .blade {
+  fill: var(--accent);
+  opacity: 1;
+}
+
+.vine .tendril {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.3;
+  opacity: 0.55;
+  stroke-linecap: round;
+}
+
+.menu {
+  position: relative;
+  padding-top: 26px;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1.25rem;
-  background: var(--color-nav-bg);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.layout-brand {
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--color-text);
+  height: 64px;
+  padding-left: 76px;
+  color: var(--muted);
   text-decoration: none;
+  font: 500 15.5px "Inter", sans-serif;
+  letter-spacing: 0.01em;
 }
 
-.layout-links {
+.menu a.current {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.main-area {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 8px 26px 26px;
   display: flex;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 22px;
 }
 
-.layout-link {
-  color: var(--color-link);
-  text-decoration: none;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
+@media (max-width: 640px) {
+  .sidebar {
+    display: none;
+  }
 
-.layout-main {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.25rem;
+  .main-area {
+    padding: 8px 16px 16px;
+  }
 }
