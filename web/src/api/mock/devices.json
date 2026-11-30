@@ -1,0 +1,13 @@
+[
+  {
+    "id": 2,
+    "name": "Kitchen stake",
+    "serial": "SPROUT-001",
+    "plant_id": 7,
+    "firmware_version": "0.1.0",
+    "last_seen": "2026-12-08T20:04:11Z",
+    "retired": false,
+    "latest_moisture_raw": 1909,
+    "latest_raw_at": "2026-12-08T20:00:00Z"
+  }
+]

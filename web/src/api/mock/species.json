@@ -1,0 +1,17 @@
+[
+  {
+    "id": 3,
+    "common_name": "Basil",
+    "scientific_name": "Ocimum basilicum"
+  },
+  {
+    "id": 55,
+    "common_name": "Holy basil",
+    "scientific_name": "Ocimum tenuiflorum"
+  },
+  {
+    "id": 56,
+    "common_name": "Thai basil",
+    "scientific_name": "Ocimum basilicum var. thyrsiflorum"
+  }
+]
