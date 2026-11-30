@@ -100,6 +100,95 @@ a {
   font: 500 14px "Inter", sans-serif;
 }
 
+/* Account form: labelled fields on the block background. */
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 480px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font: 600 13.5px "Inter", sans-serif;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.form-input {
+  background: var(--sidebar);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: var(--text);
+  font: 500 14.5px "Inter", sans-serif;
+  width: 100%;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.form-select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+.form-hint {
+  font: 500 12px "Inter", sans-serif;
+  color: var(--muted);
+  align-self: flex-end;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-save {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font: 600 13.5px "Inter", sans-serif;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .form-save {
+  color: #14261b;
+}
+
+.form-save:hover {
+  filter: brightness(1.08);
+}
+
+.form-saved {
+  font: 600 13px "Inter", sans-serif;
+  color: var(--accent);
+}
+
 /* Auth screens sit alone, without the sidebar. */
 .auth-shell {
   min-height: 100vh;
