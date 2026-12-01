@@ -19,6 +19,11 @@ import plants from "./mock/plants.json";
 import plant from "./mock/plant.json";
 import readings from "./mock/readings.json";
 import events from "./mock/events.json";
+// Simulator exports from B2 (task card C1, item 2): the plant chart uses these
+// when they exist. Never edit them by hand; re-run the export instead
+// (tools/simulate/README.md). The hand-made readings/events stay as fallback.
+import simReadings from "./mock/sim-001-readings.json";
+import simEvents from "./mock/sim-001-events.json";
 import model from "./mock/model.json";
 import waterRequest from "./mock/water-request.json";
 import alerts from "./mock/alerts.json";
@@ -48,13 +53,14 @@ export function getPlantEvents(_plantId: number, _days: number): Promise<PlantEv
   return Promise.resolve(events as unknown as PlantEventsResponse);
 }
 
-// Same mock data for the simulated-plant variants until C2.
+// Chart data for the simulated plant (SIM-001): the B2 export when it exists,
+// falling back to the hand-made files otherwise.
 export function getSimulatedPlantReadings(_plantId: number, _days: number): Promise<PlantReadingsResponse> {
-  return Promise.resolve(readings as unknown as PlantReadingsResponse);
+  return Promise.resolve(simReadings as unknown as PlantReadingsResponse);
 }
 
 export function getSimulatedPlantEvents(_plantId: number, _days: number): Promise<PlantEventsResponse> {
-  return Promise.resolve(events as unknown as PlantEventsResponse);
+  return Promise.resolve(simEvents as unknown as PlantEventsResponse);
 }
 
 // --- Learning model ---

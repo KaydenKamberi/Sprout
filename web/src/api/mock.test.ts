@@ -7,6 +7,8 @@ import plants from "./mock/plants.json";
 import plant from "./mock/plant.json";
 import readings from "./mock/readings.json";
 import events from "./mock/events.json";
+import simReadings from "./mock/sim-001-readings.json";
+import simEvents from "./mock/sim-001-events.json";
 import model from "./mock/model.json";
 import waterRequest from "./mock/water-request.json";
 import alerts from "./mock/alerts.json";
@@ -207,6 +209,37 @@ describe("mock: species, devices, alerts, water-request", () => {
   });
 });
 
+describe("mock: sim-001 exports (B2 simulator export; chart data per C1 item 2)", () => {
+  it("readings are a valid PlantReadingsResponse for plant 1", () => {
+    expect(simReadings.plant_id).toBe(1);
+    expect(simReadings.gaps).toBeInstanceOf(Array);
+    expect(simReadings.readings.length).toBeGreaterThan(0);
+    for (const r of simReadings.readings) {
+      expectKeys(r, ["t", "moisture_pct", "lux", "battery_mv", "time_status"]);
+      expect(isIsoZ(r.t)).toBe(true);
+      expect(["synced", "estimated", "unknown"]).toContain(r.time_status);
+    }
+  });
+
+  it("events are a valid PlantEventsResponse for plant 1", () => {
+    expect(simEvents.plant_id).toBe(1);
+    expect(simEvents.events.length).toBeGreaterThan(0);
+    for (const ev of simEvents.events) {
+      expectKeys(ev, ["t", "trigger", "duration_ms", "volume_ml", "delivery", "moisture_before"]);
+      expect(["auto", "manual", "test"]).toContain(ev.trigger);
+      expect(["ok", "failed", "refused", "unchecked"]).toContain(ev.delivery);
+    }
+  });
+
+  it("client serves the sim-001 exports to the chart, hand-made files as fallback", async () => {
+    expect(await client.getSimulatedPlantReadings(1, 14)).toEqual(simReadings);
+    expect(await client.getSimulatedPlantEvents(1, 14)).toEqual(simEvents);
+    // the hand-made files stay in place as the fallback (still used for Basil)
+    expect(readings.plant_id).toBe(7);
+    expect(events.plant_id).toBe(7);
+  });
+});
+
 describe("client returns the mock data (C1 door)", () => {
   it("every function resolves with the matching mock document", async () => {
     expect((await client.getMe()).id).toBe(me.id);
@@ -214,8 +247,8 @@ describe("client returns the mock data (C1 door)", () => {
     expect((await client.getPlant(7)).id).toBe(7);
     expect((await client.getPlantReadings(7, 14)).readings).toEqual(readings.readings);
     expect((await client.getPlantEvents(7, 14)).events).toEqual(events.events);
-    expect((await client.getSimulatedPlantReadings(1, 14)).readings).toEqual(readings.readings);
-    expect((await client.getSimulatedPlantEvents(1, 14)).events).toEqual(events.events);
+    expect(await client.getSimulatedPlantReadings(1, 14)).toEqual(simReadings);
+    expect(await client.getSimulatedPlantEvents(1, 14)).toEqual(simEvents);
     expect(await client.getPlantModel(7)).toEqual(model);
     expect(await client.getPlantWaterRequest(7)).toBeNull();
     expect(await client.getPlantAlerts(7)).toEqual([]);
