@@ -136,12 +136,14 @@ Open it as soon as the agent has pushed its first change (GitHub needs at least 
 
 ### j. Review, test and merge
 
-1. When the checks are green and the pull request is marked ready, **Kayden reviews** the pull request (spec 3.9 step 4). Changes he asks for go on the same branch.
-2. **The tester checks it.** The tester is never the person who built it.
+1. **The tester checks it** once the checks are green and the pull request is marked ready. The tester is never the person who built it.
    - Frontend: Ca'Marion tests Megan's checkpoints (spec 3.7), and the other frontend person reviews any change to the shared files (`web/src/api/types.ts`, `web/src/components/`).
    - Other cards: the tester is agreed on the pull request.
-3. **Megan witnesses any gate** (a "G" test in the spec) the checkpoint touches.
-4. Then it's merged into `main`. **Nobody merges their own pull request.**
+2. **Megan witnesses any gate** (a "G" test in the spec) the checkpoint touches.
+3. **Kayden reviews each pull request with Claude Code** (spec 3.9 step 4): against the task card, against sections 8 and 9, and by running the tests.
+   - **If it is mergeable, he merges it** into `main`.
+   - **Otherwise he writes the problems up as a GitHub issue that tags the owner,** and the owner fixes them **on the same branch**. The pull request stays open, and the next push re-runs the checks. When it's fixed, Kayden reviews it again.
+4. **Nobody merges their own pull request.**
 
 ## 5. The standing rules
 
@@ -177,6 +179,35 @@ Megan has no task card this week. Her design checkpoints (D1, D3, D4 and D6) don
 3. **B5 comes after B3.**
 
 Remember the limit of two open branches at a time.
+
+### Batch 2 (weeks of 30 Nov and 7 Dec)
+
+Every batch-2 card starts with a line `Status: draft`. **Only start a card once Kayden has changed that line to `Status: ready`** (see `tasks/README.md`).
+
+| Card | Owner | Due (week of) | Depends on |
+| --- | --- | --- | --- |
+| [B8](../tasks/B8.md) Claim and plant setup | Eli | 7 Dec | B6 and B17 merged (B1 and B4 already are) |
+| [B9](../tasks/B9.md) Water now and refill | Eli | 7 Dec | B6; B3 and B5 for the round trip to the stake; B16 for the hourly job |
+| [B10](../tasks/B10.md) Alerts engine | Eli | 7 Dec | The rules can start now (B1); B6, B5 and B16 to finish; B9 for Refill |
+| [C4](../tasks/C4.md) Claim and plant setup | Ca'Marion | 7 Dec | C1 and C2; B8 and B6 to use the real server |
+| [C5](../tasks/C5.md) Stat cards | Ca'Marion | 7 Dec | C1 and C2; B6 for real data |
+| [C7](../tasks/C7.md) Water now and refill | Ca'Marion | 7 Dec | C1 and C2; B9 and B6 to use the real server |
+| [A3](../tasks/A3.md) Sensors reading | Kayden | 9 Nov | A17 (supervision) before soldering the header pins |
+| [A4](../tasks/A4.md) Battery sensing | Kayden | 16 Nov | A3's header pins; the 3.3 V stop finishes in A8 |
+| [A5](../tasks/A5.md) Pump driver | Kayden | 16 Nov | A3's header pins |
+| [A6](../tasks/A6.md) Pump calibrated | Kayden | 16 Nov | A5 |
+| [A7](../tasks/A7.md) Float switch | Kayden | 16 Nov | A5; the float switch part |
+| [A8](../tasks/A8.md) Control logic | Kayden | 30 Nov | Six sub-steps: A8.1 can start now; A8.2 needs A3 to A7; A8.6 needs B3, B5, B16 and B17 |
+| [A9a](../tasks/A9a.md) First reading stored | Kayden | 30 Nov | B16 (hostname Q19), B3, B5, B17; A3 and A4 |
+| [A9b](../tasks/A9b.md) Posting to the server | Kayden | 30 Nov | A8.3 to A8.6, A9a, B3, B16 |
+| [A10](../tasks/A10.md) Soldered permanent build | Kayden | 30 Nov | Every bench gate (G3 to G14) on the breadboard; A17; Q6 and Q18; G8 |
+| [A11](../tasks/A11.md) Enclosure sealed | Kayden | 30 Nov | Design's enclosure drawing (D6); the Q27 parts; A10 |
+| [A12](../tasks/A12.md) Sleep current | Kayden | 30 Nov | G8: the breadboard (A3 to A7); G23: A10 and A11 |
+| [A13](../tasks/A13.md) 72-hour soil run | Kayden | 7 Dec (Mon 7 – Thu 10 Dec) | A8 to A12, A9a, A9b; B16, B3, B5; calibration entered (B8 and C4, or by hand); Megan monitors (D9) |
+
+**Eli's order for batch 2:** B8 and B9 first (both need B6), then B10 (it needs B5, B16 and B9). The alert rules in B10 can be written earlier, because they need only the tables.
+
+**Ca'Marion's order for batch 2:** C4, C5 and C7 all build on C1 and C2. C5 only reads, so it is the easiest to start with. C4 and C7 change data, so read their "which server" rule before pressing buttons on the live server, and **never during the G20 soil test, 7 to 10 Dec**.
 
 ## 7. When you're stuck
 
