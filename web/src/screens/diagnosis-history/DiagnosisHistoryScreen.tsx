@@ -1,6 +1,6 @@
-import "./DiagnosesScreen.css";
+import "./DiagnosisHistoryScreen.css";
 
-export default function DiagnosesScreen() {
+export default function DiagnosisHistoryScreen() {
   return (
     <section className="screen">
       <h1>Diagnoses</h1>

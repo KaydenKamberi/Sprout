@@ -1,6 +1,6 @@
-import "./NewPlantScreen.css";
+import "./PlantSetupScreen.css";
 
-export default function NewPlantScreen() {
+export default function PlantSetupScreen() {
   return (
     <section className="screen">
       <h1>Add a plant</h1>
