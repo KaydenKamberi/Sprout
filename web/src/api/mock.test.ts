@@ -231,9 +231,9 @@ describe("mock: sim-001 exports (B2 simulator export; chart data per C1 item 2)"
     }
   });
 
-  it("client serves the sim-001 exports to the chart, hand-made files as fallback", async () => {
-    expect(await client.getSimulatedPlantReadings(1, 14)).toEqual(simReadings);
-    expect(await client.getSimulatedPlantEvents(1, 14)).toEqual(simEvents);
+  it("client.getPlantReadings/getPlantEvents serve the sim-001 export (chart data), hand-made files as fallback", async () => {
+    expect(await client.getPlantReadings(1, 14)).toEqual(simReadings);
+    expect(await client.getPlantEvents(1, 14)).toEqual(simEvents);
     // the hand-made files stay in place as the fallback (still used for Basil)
     expect(readings.plant_id).toBe(7);
     expect(events.plant_id).toBe(7);
@@ -245,10 +245,10 @@ describe("client returns the mock data (C1 door)", () => {
     expect((await client.getMe()).id).toBe(me.id);
     expect(await client.getPlants()).toEqual(plants);
     expect((await client.getPlant(7)).id).toBe(7);
-    expect((await client.getPlantReadings(7, 14)).readings).toEqual(readings.readings);
-    expect((await client.getPlantEvents(7, 14)).events).toEqual(events.events);
-    expect(await client.getSimulatedPlantReadings(1, 14)).toEqual(simReadings);
-    expect(await client.getSimulatedPlantEvents(1, 14)).toEqual(simEvents);
+    // chart data comes from the B2 sim-001 export (plant_id 1); hand-made
+    // readings/events stay as the fallback files for Basil (plant_id 7)
+    expect((await client.getPlantReadings(7, 14)).readings).toEqual(simReadings.readings);
+    expect((await client.getPlantEvents(7, 14)).events).toEqual(simEvents.events);
     expect(await client.getPlantModel(7)).toEqual(model);
     expect(await client.getPlantWaterRequest(7)).toBeNull();
     expect(await client.getPlantAlerts(7)).toEqual([]);
