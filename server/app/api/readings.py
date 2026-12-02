@@ -8,6 +8,7 @@ The real config reply is B5's build_config. Until B5 merges, this route replies 
 safe no-plant config from B3 Stop-and-ask 1 (approved by Kayden in PR 19).
 """
 
+import re
 from datetime import UTC, datetime
 from typing import Annotated
 
@@ -21,6 +22,11 @@ from app.ingest import ingest_batch
 from app.schemas.upload import ReadingsUpload
 
 router = APIRouter()
+
+# 8.3: the serial format is "SPROUT-" + 3 digits. A serial in any other shape cannot be
+# trusted to exist in devices (MySQL compares case-insensitively), so it is an unknown
+# stake: 401 (B3 Stop-and-ask 3, approved by Kayden).
+SERIAL_RE = re.compile(r"SPROUT-\d{3}")
 
 # The 10.2 config for a stake with no plant: moisture_threshold 0.0 (never triggers),
 # min_interval_hours 720 (the 10.2 upper clamp), pump_duration_ms 8400 (10.2's
@@ -49,17 +55,18 @@ Authorization = Annotated[str | None, Header()]
 
 
 @router.post("/api/readings")
-def post_readings(payload: UploadBody, authorization: Authorization) -> dict:
+def post_readings(payload: UploadBody, authorization: Authorization = None) -> dict:
     """Handle one stake upload, in the order spec 10.1 fixes."""
     session = get_session()
     try:
         # Step 1: the stake and its key. The serial rides in the body, so it is read
         # before the full validation in step 2. A malformed, missing or unknown serial
-        # cannot exist in devices, so it is a 401 (B3 Stop-and-ask 3, approved).
+        # is an unknown stake: 401 (B3 Stop-and-ask 3, approved). authenticate_device
+        # raises the one 401 with B4's code and message.
         serial = payload.get("serial")
-        device = authenticate_device(
-            session, serial if isinstance(serial, str) else None, authorization
-        )
+        if not isinstance(serial, str) or not SERIAL_RE.fullmatch(serial):
+            serial = None
+        device = authenticate_device(session, serial, authorization)
 
         # Step 2: validate the body against the 8.1 model; 422 on failure.
         try:

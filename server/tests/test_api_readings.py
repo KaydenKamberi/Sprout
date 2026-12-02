@@ -46,7 +46,9 @@ SAFE_CONFIG = {
 
 
 def iso(t: datetime) -> str:
-    return t.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if t.tzinfo is not None:
+        t = t.astimezone(UTC).replace(tzinfo=None)
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")  # second precision, like the firmware sends
 
 
 def example_upload(now: datetime | None = None) -> dict:
@@ -203,7 +205,9 @@ def test_an_item_outside_its_range_is_skipped_logged_and_the_batch_still_gets_20
 
 def test_estimated_and_unknown_items_are_redated_from_the_anchor(db_session, client):
     make_device(db_session)
-    now = datetime.now(UTC).replace(tzinfo=None)
+    # Second precision: the anchor rides in the body as an ISO string, so the stored
+    # times are exact only when `now` has no microseconds.
+    now = datetime.now(UTC).replace(tzinfo=None, microsecond=0)
     body = example_upload(now)
     body["sent_boot_id"] = 17
     body["sent_uptime_s"] = 3660
@@ -274,7 +278,7 @@ def test_age_rejected_readings_become_one_data_gap_and_events_only_a_reject_log(
     db_session, client
 ):
     make_device(db_session)
-    now = datetime.now(UTC).replace(tzinfo=None)
+    now = datetime.now(UTC).replace(tzinfo=None, microsecond=0)  # second precision
     old_t = now - timedelta(days=91)
     body = example_upload(now)
     body["readings"].append(
@@ -312,13 +316,16 @@ def test_age_rejected_readings_become_one_data_gap_and_events_only_a_reject_log(
 
     assert response.status_code == 200
     assert count(db_session, Reading) == 1  # the in-range reading is stored
-    assert count(db_session, Event) == 0  # the age-rejected event is not stored
+    # The example batch's own event is stored; the age-rejected one is not.
+    old_event = db_session.scalar(select(Event).where(Event.event_id == f"{SERIAL}-E000046"))
+    assert old_event is None
+    assert count(db_session, Event) == 1
     assert count(db_session, RejectLog) == 2  # one for the reading, one for the event
     # One data_gaps row per batch, covering only the age-rejected readings (B3 S-a-a 4).
     gaps = db_session.scalars(select(DataGap)).all()
     assert len(gaps) == 1
     assert gaps[0].dropped_count == 1
-    assert gaps[0].gap_start == gaps[0].gap_end == old_t.replace(tzinfo=None)
+    assert gaps[0].gap_start == gaps[0].gap_end == old_t
     assert gaps[0].plant_id is None and gaps[0].received_at is not None
 
 
