@@ -1,0 +1,28 @@
+/* Placeholder styling for HelpScreen. Design (D3/D4) replaces this later;
+   colors come from the variables in Layout.css. */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.screen h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.screen p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.screen-note {
+  font-size: 0.875rem;
+}
+
+.screen-note--placeholder {
+  border-top: 1px dashed var(--color-border);
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+}
