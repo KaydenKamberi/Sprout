@@ -1,0 +1,26 @@
+{
+  "epoch": 1,
+  "cycle_count": 6,
+  "cycles_needed": 3,
+  "species_interval_h": 96.0,
+  "learned_interval_h": 67.2,
+  "effective_interval_h": 76.8,
+  "model_type": "mean_interval",
+  "fit": {
+    "intercept": null,
+    "light_coef": null,
+    "r2": null,
+    "fitted_at": "2026-12-05T20:04:11Z"
+  },
+  "history": [
+    {
+      "fitted_at": "2026-12-05T20:04:11Z",
+      "model_type": "mean_interval",
+      "cycle_count": 6,
+      "in_use": true,
+      "r2": null,
+      "mae_learned_h": 5.2,
+      "mae_species_h": 14.8
+    }
+  ]
+}

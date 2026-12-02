@@ -1,0 +1,36 @@
+[
+  {
+    "id": 7,
+    "name": "Basil",
+    "species": {
+      "id": 3,
+      "common_name": "Basil"
+    },
+    "status": "ok",
+    "moisture_pct": 50.4,
+    "last_reading_at": "2026-12-08T20:00:00Z",
+    "last_sync_at": "2026-12-08T20:04:11Z",
+    "device": {
+      "id": 2,
+      "name": "Kitchen stake",
+      "serial": "SPROUT-001"
+    },
+    "open_alerts": 0,
+    "is_simulated": false
+  },
+  {
+    "id": 9,
+    "name": "Mint",
+    "species": {
+      "id": 8,
+      "common_name": "Mint"
+    },
+    "status": "no_data",
+    "moisture_pct": null,
+    "last_reading_at": null,
+    "last_sync_at": null,
+    "device": null,
+    "open_alerts": 0,
+    "is_simulated": false
+  }
+]

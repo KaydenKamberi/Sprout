@@ -1,6 +1,15 @@
-import { RouterProvider, createBrowserRouter } from "react-router";
-import { routeList } from "./routes";
+// App shell: the query client (data cache) around the router (screens).
+// The route table and lazy screens live in routes.tsx.
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "react-router";
+import { createAppRouter } from "./routes";
+
+const queryClient = new QueryClient();
 
 export default function App() {
-  return <RouterProvider router={createBrowserRouter(routeList)} />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={createAppRouter()} />
+    </QueryClientProvider>
+  );
 }

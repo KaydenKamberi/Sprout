@@ -1,0 +1,46 @@
+{
+  "id": 7,
+  "name": "Basil",
+  "species": {
+    "id": 3,
+    "common_name": "Basil",
+    "scientific_name": "Ocimum basilicum",
+    "days_between_waterings": 4.0,
+    "light_hours": 6.0,
+    "water_threshold_pct": 30.0,
+    "source_url": "https://example.edu/basil",
+    "toxic_to_cats": false,
+    "toxic_to_dogs": false,
+    "image_url": null
+  },
+  "moisture_threshold": 30.0,
+  "target_ml": 60.0,
+  "jar_capacity_ml": 1000,
+  "dry_raw": 2650,
+  "wet_raw": 1180,
+  "calibrated": true,
+  "learning_epoch": 1,
+  "epoch_started_at": "2026-11-24T00:00:00Z",
+  "device": {
+    "id": 2,
+    "name": "Kitchen stake",
+    "serial": "SPROUT-001",
+    "last_seen": "2026-12-08T20:04:11Z"
+  },
+  "latest": {
+    "t": "2026-12-08T20:00:00Z",
+    "moisture_pct": 50.4,
+    "lux": 8192,
+    "battery_mv": 3811,
+    "time_status": "synced"
+  },
+  "reservoir": {
+    "state": "ok",
+    "estimated_pct": 63,
+    "estimated_days_left": 9
+  },
+  "waterings_last_7_days": 3,
+  "light_hours_today": 5,
+  "water_request": null,
+  "is_simulated": false
+}

@@ -1,6 +1,6 @@
 export default function PlantDetailScreen() {
   return (
-    <div className="screen">
+    <section className="screen">
       <h1>Plant detail</h1>
       <p className="screen-subtitle">
         Moisture chart, stat cards, AI card, water now, refill, alerts, reset
@@ -8,6 +8,6 @@ export default function PlantDetailScreen() {
       </p>
       <div className="block-hero"><span className="ph-chip">Pic of plant</span></div>
       <div className="block"><span className="ph-chip">Chart and stats go here</span></div>
-    </div>
+    </section>
   );
 }
