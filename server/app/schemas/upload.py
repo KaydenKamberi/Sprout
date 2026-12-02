@@ -11,7 +11,7 @@ Unknown fields are refused, so a renamed field fails loudly instead of being sto
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 TimeStatus = Literal["synced", "estimated", "unknown"]
 
@@ -52,8 +52,10 @@ class ReadingsUpload(_Contract):
     serial: str
     firmware_version: str
     sent_time: datetime | None
-    sent_boot_id: int
-    sent_uptime_s: int
-    dropped_count: int
+    # ge=0 (B3 Stop-and-ask 3, approved by Kayden): these are counters the firmware never
+    # sends negative, so a negative one is a bug and should be loud (a 422, not a skip).
+    sent_boot_id: int = Field(ge=0)
+    sent_uptime_s: int = Field(ge=0)
+    dropped_count: int = Field(ge=0)
     readings: list[UploadReading]
     events: list[UploadEvent]

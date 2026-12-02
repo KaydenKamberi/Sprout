@@ -11,6 +11,13 @@ Later cards (B3, B6 and on) raise ApiError and reuse this shape.
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
+# The 422 and 503 codes (B3 Stop-and-ask 5, approved by Kayden): they match the style of
+# "unauthorized" (B4), "not_found" and "already_pending". The app-wide handler for
+# FastAPI's own body-validation errors (main.py) and B3's endpoint use them.
+INVALID_BODY = "invalid_body"
+UNAVAILABLE = "unavailable"
+INVALID_BODY_MESSAGE = "The upload body does not match the 8.1 format."
+
 
 class ApiError(Exception):
     """An API error with an HTTP status, a code and a message (spec 10.6)."""
