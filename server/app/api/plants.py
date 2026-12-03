@@ -47,6 +47,11 @@ def as_float(value: Decimal | None) -> float | None:
     return None if value is None else float(value)
 
 
+def as_number(value) -> float | None:
+    """The model-fit columns are DOUBLE, which the driver can hand back as strings."""
+    return None if value is None else float(value)
+
+
 def parse_days(raw: str | None) -> int:
     """The ?days= value: default 14, 422 invalid_query for anything but 1 to 90."""
     if raw is None:
@@ -413,7 +418,7 @@ def plant_model(plant_id: int) -> dict:
             "cycle_count": cycle_count,
             "cycles_needed": CYCLES_NEEDED,
             "species_interval_h": species_h,
-            "learned_interval_h": fit.learned_interval_h if fit else None,
+            "learned_interval_h": as_number(fit.learned_interval_h) if fit else None,
             # 11.3: before learning starts the effective interval is the species interval.
             "effective_interval_h": (
                 float(plant.effective_interval_h)
@@ -425,9 +430,9 @@ def plant_model(plant_id: int) -> dict:
                 None
                 if fit is None
                 else {
-                    "intercept": fit.intercept,
-                    "light_coef": fit.light_coef,
-                    "r2": fit.r2,
+                    "intercept": as_number(fit.intercept),
+                    "light_coef": as_number(fit.light_coef),
+                    "r2": as_number(fit.r2),
                     "fitted_at": iso_z(fit.fitted_at),
                 }
             ),
@@ -437,9 +442,9 @@ def plant_model(plant_id: int) -> dict:
                     "model_type": f.model_type,
                     "cycle_count": f.cycle_count,
                     "in_use": bool(f.in_use),
-                    "r2": f.r2,
-                    "mae_learned_h": f.mae_learned_h,
-                    "mae_species_h": f.mae_species_h,
+                    "r2": as_number(f.r2),
+                    "mae_learned_h": as_number(f.mae_learned_h),
+                    "mae_species_h": as_number(f.mae_species_h),
                 }
                 for f in history
             ],

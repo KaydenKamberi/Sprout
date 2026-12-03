@@ -411,7 +411,9 @@ def test_estimated_days_left_is_null_with_fewer_than_two_waterings(db_session, c
     none_device = make_device(db_session, account, none_plant)
     make_reading(db_session, none_device, none_plant)
 
-    two_plant = make_plant(db_session, account, species, name="Two")
+    two_plant = make_plant(
+        db_session, account, species, name="Two", ml_since_refill=Decimal("140")
+    )
     two_device = make_device(db_session, account, two_plant)
     make_reading(db_session, two_device, two_plant)
     for days_ago in (1, 2):
@@ -630,12 +632,14 @@ def test_model_with_no_fits(db_session, client):
                 computed_at=now(),
             )
         )
+    bad_start = make_event(db_session, device, plant, trigger_type="auto")
+    bad_end = make_event(db_session, device, plant, trigger_type="auto")
     db_session.add(
         Cycle(  # an invalid cycle does not count (11.3: n is the valid cycles)
             plant_id=plant.id,
             epoch=plant.learning_epoch,
-            start_event_id=1,
-            end_event_id=2,
+            start_event_id=bad_start.id,
+            end_event_id=bad_end.id,
             start_time=now(),
             end_time=now(),
             hours=Decimal("10.0"),
