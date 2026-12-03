@@ -1,28 +1,44 @@
-/* Placeholder styling for PlantDetailScreen. Design (D3/D4) replaces this later;
-   colors come from the variables in Layout.css. */
-
-.screen {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+/* Plant detail screen — C2. Styles only here; colors come from the CSS
+   variables in Layout.css. Design (D3/D4) restyles freely. */
+.offline-banner {
+  padding: 0.75rem 1rem;
+  border: 1px solid #a03030;
+  border-radius: 8px;
+  color: #a03030;
+  background: #faf0f0;
 }
 
-.screen h1 {
-  margin: 0;
-  font-size: 1.5rem;
+.moisture-line {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0.25rem 0;
 }
 
-.screen p {
-  margin: 0;
+.reading-time {
+  color: var(--color-text-muted);
+  margin: 0.25rem 0;
+}
+
+.empty-states {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
   color: var(--color-text-muted);
 }
 
-.screen-note {
-  font-size: 0.875rem;
+.screen-state {
+  color: var(--color-text-muted);
 }
 
-.screen-note--placeholder {
-  border-top: 1px dashed var(--color-border);
-  padding-top: 0.5rem;
-  margin-top: 0.5rem;
+.screen-state--error {
+  color: #a03030;
+}
+
+.retry-button {
+  min-height: 44px; /* 13.3 touch target */
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
 }

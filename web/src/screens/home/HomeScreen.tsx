@@ -1,14 +1,84 @@
+import { Link } from "react-router";
+import { errorMessage } from "../../api/client";
+import { usePlants } from "../../api/hooks";
+import type { PlantSummary } from "../../api/types";
 import "./HomeScreen.css";
 
+// --- Plain decision functions (card C2: pulled out of the screen so tests
+// --- need no browser) ---
+
+// Card C2 stop-and-ask question 3: the spec does not fix the words shown for
+// each plant-list status. These placeholder words are flagged in the PR.
+export function statusLabel(status: PlantSummary["status"]): string {
+  switch (status) {
+    case "ok":
+      return "OK";
+    case "attention":
+      return "Needs attention";
+    case "offline":
+      return "Offline";
+    case "no_data":
+      return "No data yet";
+  }
+}
+
+// 13.4: moisture is always labelled "Soil moisture index", never "water
+// content" or a bare exact percent.
+export function moistureLine(moisturePct: number | null): string {
+  return moisturePct === null
+    ? "Soil moisture index: no readings yet"
+    : `Soil moisture index: ${moisturePct}`;
+}
+
+// --- Screen ---
 export default function HomeScreen() {
+  const { data: plants, isLoading, error, refetch } = usePlants();
+
+  if (isLoading) {
+    return (
+      <section className="screen">
+        <h1>Home</h1>
+        <p className="screen-state">Loading your plants…</p>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="screen">
+        <h1>Home</h1>
+        <p className="screen-state screen-state--error">{errorMessage(error)}</p>
+        <button type="button" className="retry-button" onClick={() => refetch()}>
+          Retry
+        </button>
+      </section>
+    );
+  }
+
+  if (!plants || plants.length === 0) {
+    return (
+      <section className="screen">
+        <h1>Home</h1>
+        <p className="screen-state">No plants yet.</p>
+      </section>
+    );
+  }
+
   return (
     <section className="screen">
       <h1>Home</h1>
-      <p>Your plants at a glance: status, latest soil moisture index, and open alerts.</p>
-      <p className="screen-note">{"Mock data: Basil (ok) and Mint (no_data)."}</p>
-      <p className="screen-note screen-note--placeholder">
-        Placeholder screen: real content arrives in a later checkpoint.
-      </p>
+      <p>Your plants at a glance: status and the latest soil moisture index.</p>
+      <ul className="plant-list">
+        {plants.map((p) => (
+          <li key={p.id} className="plant-card">
+            <Link to={`/plants/${p.id}`} className="plant-link">
+              <span className="plant-name">{p.name}</span>
+              <span className={`plant-status plant-status--${p.status}`}>{statusLabel(p.status)}</span>
+              <span className="plant-moisture">{moistureLine(p.moisture_pct)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
