@@ -26,6 +26,7 @@ from app.models import (
     ModelFit,
     Plant,
     Reading,
+    Species,
     WaterRequest,
 )
 
@@ -153,6 +154,7 @@ def list_plants() -> list[dict]:
             latest = latest_reading(session, plant.id)
             alerts = open_alerts(session, plant.id)
             device = plant_device(session, plant.id)
+            species = session.get(Species, plant.species_id)
             if latest is None:
                 status = "no_data"
             elif any(a.type == "device_offline" for a in alerts):
@@ -165,7 +167,7 @@ def list_plants() -> list[dict]:
                 {
                     "id": plant.id,
                     "name": plant.name,
-                    "species": {"id": plant.species_id, "common_name": plant.species.common_name},
+                    "species": {"id": plant.species_id, "common_name": species.common_name},
                     "status": status,
                     "moisture_pct": as_float(latest.moisture_pct) if latest else None,
                     "last_reading_at": iso_z(latest.device_time) if latest else None,
@@ -190,7 +192,7 @@ def get_plant(plant_id: int) -> dict:
     session = get_session()
     try:
         plant = owned_plant(session, plant_id)
-        species = plant.species
+        species = session.get(Species, plant.species_id)  # B1 has no relationship() helpers
         account = session.get(Account, CURRENT_USER)
         device = plant_device(session, plant.id)
         latest = latest_reading(session, plant.id)
@@ -384,7 +386,8 @@ def plant_model(plant_id: int) -> dict:
     session = get_session()
     try:
         plant = owned_plant(session, plant_id)
-        species_h = float(plant.species.days_between_waterings) * 24
+        species = session.get(Species, plant.species_id)
+        species_h = float(species.days_between_waterings) * 24
         cycle_count = session.scalar(
             select(func.count())
             .select_from(Cycle)

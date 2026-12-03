@@ -175,15 +175,15 @@ def make_request(db_session, plant, requested_at=None, **over) -> WaterRequest:
 
 
 def make_gap(db_session, device, plant, **over) -> DataGap:
-    gap = DataGap(
+    defaults = dict(
         device_id=device.id,
         plant_id=plant.id if plant else None,
         received_at=now(),
         dropped_count=3,
         gap_start=now(),
         gap_end=now(),
-        **over,
     )
+    gap = DataGap(**{**defaults, **over})
     db_session.add(gap)
     db_session.commit()
     return gap
@@ -257,28 +257,29 @@ def test_simulated_plants_are_included_and_marked(db_session, client):
 def test_plants_list_status_rules(db_session, client):
     # 13.2: attention (any open alert, or the stake is retired), offline (device_offline
     # open), no_data (no readings), else ok.
+    # One stake per plant: devices.plant_id is unique (9.2).
     account = make_account(db_session)
     species = make_species(db_session)
     plain = make_plant(db_session, account, species, name="Plain")
-    make_device(db_session, account, plain)
-    make_reading(db_session, make_device(db_session, account, plain), plain)
+    plain_device = make_device(db_session, account, plain)
+    make_reading(db_session, plain_device, plain)
 
     no_data = make_plant(db_session, account, species, name="NoData")
     make_device(db_session, account, no_data)
 
     attention = make_plant(db_session, account, species, name="Attention")
-    make_device(db_session, account, attention)
-    make_reading(db_session, make_device(db_session, account, attention), attention)
+    attention_device = make_device(db_session, account, attention)
+    make_reading(db_session, attention_device, attention)
     make_alert(db_session, attention, "low_water")
 
     offline = make_plant(db_session, account, species, name="Offline")
-    make_device(db_session, account, offline)
-    make_reading(db_session, make_device(db_session, account, offline), offline)
+    offline_device = make_device(db_session, account, offline)
+    make_reading(db_session, offline_device, offline)
     make_alert(db_session, offline, "device_offline")
 
     retired = make_plant(db_session, account, species, name="Retired")
-    make_device(db_session, account, retired)
-    make_reading(db_session, make_device(db_session, account, retired, retired=True), retired)
+    retired_device = make_device(db_session, account, retired, retired=True)
+    make_reading(db_session, retired_device, retired)
 
     response = client.get("/api/plants")
 
@@ -525,7 +526,8 @@ def test_readings_window_default_and_unknown_time_left_out(db_session, client):
     assert default.status_code == 200
     assert [r["t"] for r in default.json()["readings"]] == [iso(recent)]
     assert default.json()["plant_id"] == plant.id
-    assert [r["t"] for r in wide.json()["readings"]] == [iso(recent), iso(old)]
+    # Chart data is chronological, oldest first.
+    assert [r["t"] for r in wide.json()["readings"]] == [iso(old), iso(recent)]
 
 
 def test_days_out_of_range_or_not_a_number_is_422_invalid_query(db_session, client):
@@ -612,7 +614,6 @@ def test_model_with_no_fits(db_session, client):
     species = make_species(db_session)  # days_between_waterings 4.0 -> 96.0 h
     plant = make_plant(db_session, account, species)
     device = make_device(db_session, account, plant)
-    fitted = now()
     for i in range(2):  # 2 valid cycles in this epoch
         start = make_event(db_session, device, plant, trigger_type="auto")
         end = make_event(db_session, device, plant, trigger_type="auto")
@@ -626,6 +627,7 @@ def test_model_with_no_fits(db_session, client):
                 end_time=now() - timedelta(days=6 - i),
                 hours=Decimal("96.0"),
                 valid=1,
+                computed_at=now(),
             )
         )
     db_session.add(
@@ -638,6 +640,7 @@ def test_model_with_no_fits(db_session, client):
             end_time=now(),
             hours=Decimal("10.0"),
             valid=0,
+            computed_at=now(),
         )
     )
     db_session.commit()
@@ -656,7 +659,6 @@ def test_model_with_no_fits(db_session, client):
         "fit": None,
         "history": [],
     }
-    assert fitted > now() - timedelta(days=1)  # (keeps `fitted` honest if the test changes)
 
 
 def test_model_with_a_fit_in_use(db_session, client):
@@ -760,19 +762,22 @@ def test_alerts_messages_match_the_approved_wording_and_only_open_ones(db_sessio
 
     assert response.status_code == 200
     items = response.json()
+    # Newest raise first (open_alerts orders by raised_at descending).
     assert [item["message"] for item in items] == [
-        "The target amount takes too long to pump. Lower the target ml",
-        "The last two waterings didn't reach the soil. Check the tube and the jar",
-        "The stake hasn't synced in over a day",
-        "Not enough light for 3 days. Move it somewhere brighter",
-        "Battery is low. Charge the stake",
         "Refill the jar",
+        "Battery is low. Charge the stake",
+        "Not enough light for 3 days. Move it somewhere brighter",
+        "The stake hasn't synced in over a day",
+        "The last two waterings didn't reach the soil. Check the tube and the jar",
+        "The target amount takes too long to pump. Lower the target ml",
     ]
     assert {item["type"] for item in items} == set(ALERT_MESSAGES)
     assert all(item["raised_at"].endswith("Z") for item in items)
 
 
 def test_alerts_for_another_accounts_plant_are_404(db_session, client):
+    # The main account is created first, so it gets id 1 = CURRENT_USER.
+    make_account(db_session)
     other = make_account(db_session, email="other@sprout.local")
     species = make_species(db_session)
     theirs = make_plant(db_session, other, species)
