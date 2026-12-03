@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Alert, PlantDetail } from "../../api/types";
 import {
+  ALERTS_ERROR_TEXT,
   emptyStateLines,
   moistureLine,
   NO_READINGS_TEXT,
   NOT_CALIBRATED_TEXT,
   NO_STAKE_TEXT,
   offlineBannerLine,
+  parsePlantId,
   readingTimeLine,
 } from "./PlantDetailScreen";
 
@@ -114,6 +116,26 @@ describe("plant-detail: reading time (13.4)", () => {
 
   it("no reading at all shows no time line", () => {
     expect(readingTimeLine(null)).toBeNull();
+  });
+});
+
+describe("plant-detail: route id guard", () => {
+  it("accepts a numeric id", () => {
+    expect(parsePlantId("7")).toBe(7);
+    expect(parsePlantId("007")).toBe(7);
+  });
+
+  it("rejects anything non-numeric so /api/plants/NaN is never requested", () => {
+    expect(parsePlantId("abc")).toBeNull();
+    expect(parsePlantId("7abc")).toBeNull();
+    expect(parsePlantId("")).toBeNull();
+    expect(parsePlantId(undefined)).toBeNull();
+  });
+});
+
+describe("plant-detail: alerts failure wording", () => {
+  it("has an explicit message instead of silently hiding the banner", () => {
+    expect(ALERTS_ERROR_TEXT).toBe("Couldn't load alerts.");
   });
 });
 

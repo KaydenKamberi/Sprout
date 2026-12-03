@@ -12,6 +12,17 @@ export const NO_READINGS_TEXT =
   "No readings yet. The stake reports at its next sync, usually 11:30–12:40 on a school day.";
 export const NO_STAKE_TEXT = "Assign a device.";
 export const NOT_CALIBRATED_TEXT = "Enter calibration numbers so the stake can water.";
+// Not spec-specified: the line shown when the alerts request itself fails
+// (flagged in the PR with the other placeholder wordings).
+export const ALERTS_ERROR_TEXT = "Couldn't load alerts.";
+
+// Route ids come from the URL, so they can be anything (e.g. /plants/abc).
+// Returns null for a non-numeric id so the screen shows "Plant not found."
+// and no request fires at all (never /api/plants/NaN).
+export function parsePlantId(raw: string | undefined): number | null {
+  if (!raw || !/^\d+$/.test(raw)) return null;
+  return Number(raw);
+}
 
 // Which empty states apply to this plant right now.
 export function emptyStateLines(plant: PlantDetail): string[] {
@@ -56,9 +67,14 @@ export function offlineBannerLine(alerts: Alert[], device: PlantDetail["device"]
 // --- Screen ---
 export default function PlantDetailScreen() {
   const { plantId } = useParams();
-  const id = Number(plantId);
-  const { data: plant, isLoading, error, refetch } = usePlant(id);
-  const { data: alerts } = usePlantAlerts(id);
+  const id = parsePlantId(plantId);
+  const usable = id !== null;
+  const { data: plant, isLoading, error, refetch } = usePlant(id ?? 0, { enabled: usable });
+  const {
+    data: alerts,
+    error: alertsError,
+    refetch: refetchAlerts,
+  } = usePlantAlerts(id ?? 0, { enabled: usable });
 
   if (isLoading) {
     return (
@@ -87,7 +103,7 @@ export default function PlantDetailScreen() {
     );
   }
 
-  const banner = offlineBannerLine(alerts ?? [], plant.device);
+  const banner = alertsError ? null : offlineBannerLine(alerts ?? [], plant.device);
   const moisture = moistureLine(plant);
   const readingTime = readingTimeLine(plant.latest);
   const emptyLines = emptyStateLines(plant);
@@ -95,6 +111,11 @@ export default function PlantDetailScreen() {
   return (
     <section className="screen">
       {banner && <p className="offline-banner">{banner}</p>}
+      {alertsError && (
+        <p className="screen-state screen-state--error">
+          {ALERTS_ERROR_TEXT} <button type="button" className="retry-button" onClick={() => refetchAlerts()}>Retry</button>
+        </p>
+      )}
       <h1>{plant.name}</h1>
       {moisture && <p className="moisture-line">{moisture}</p>}
       {readingTime && <p className="reading-time">{readingTime}</p>}

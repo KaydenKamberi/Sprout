@@ -12,18 +12,22 @@ export function usePlants() {
 }
 
 // GET /api/plants/:id — one plant in full (Plant detail screen).
-export function usePlant(plantId: number) {
+// Pass enabled: false when the id from the URL is not usable, so no request
+// fires (a bad URL like /plants/abc must not call /api/plants/NaN).
+export function usePlant(plantId: number, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["plant", plantId],
     queryFn: () => client.getPlant(plantId),
+    enabled: options?.enabled ?? true,
   });
 }
 
 // GET /api/plants/:id/alerts — open alerts; the Plant detail screen checks
 // this for the offline banner (device_offline open) per 13.3.
-export function usePlantAlerts(plantId: number) {
+export function usePlantAlerts(plantId: number, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["plant", plantId, "alerts"],
     queryFn: () => client.getPlantAlerts(plantId),
+    enabled: options?.enabled ?? true,
   });
 }
