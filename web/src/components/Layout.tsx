@@ -15,7 +15,17 @@ const NAV_ITEMS = [
   { label: "Help", to: "/help", match: (p: string) => p === "/help" },
 ];
 
+const THEME_KEY = "sprout-theme";
+
+// The saved choice wins; otherwise fall back to what <html data-theme> says.
 function initialTheme(): Theme {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(THEME_KEY);
+  } catch {
+    // Storage blocked (private mode, sandboxed iframe): use the default.
+  }
+  if (saved === "dark" || saved === "light") return saved;
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
@@ -25,7 +35,11 @@ export default function Layout() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("sprout-theme", theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Storage blocked: the theme still applies for this visit.
+    }
   }, [theme]);
   const activeIndex = NAV_ITEMS.findIndex((item) => item.match(pathname));
 
