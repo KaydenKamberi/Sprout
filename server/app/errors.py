@@ -18,6 +18,12 @@ INVALID_BODY = "invalid_body"
 UNAVAILABLE = "unavailable"
 INVALID_BODY_MESSAGE = "The upload body does not match the 8.1 format."
 
+# The read-endpoint codes (B6 Stop-and-ask 2 and 9, approved by Kayden): another
+# account's data is 404 not_found everywhere (a 403 would confirm the ID exists, and
+# 403 stays unused), and an out-of-range or non-numeric ?days= is 422 invalid_query.
+NOT_FOUND = "not_found"
+INVALID_QUERY = "invalid_query"
+
 
 class ApiError(Exception):
     """An API error with an HTTP status, a code and a message (spec 10.6)."""
