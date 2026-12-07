@@ -28,11 +28,11 @@ describe("home: the plant list shows name, status and moisture", () => {
     expect(new Set(plants.map((p) => p.id)).size).toBe(plants.length);
   });
 
-  it("statusLabel gives a word for every status (placeholders pending C2 Q3)", () => {
+  it("statusLabel uses Kayden's words from the C2 Q3 answer", () => {
     expect(statusLabel("ok")).toBe("OK");
     expect(statusLabel("attention")).toBe("Needs attention");
-    expect(statusLabel("offline")).toBe("Offline");
-    expect(statusLabel("no_data")).toBe("No data yet");
+    expect(statusLabel("offline")).toBe("Stake offline");
+    expect(statusLabel("no_data")).toBe("No readings yet");
   });
 
   it("moisture is shown with the Soil moisture index label (13.4)", () => {

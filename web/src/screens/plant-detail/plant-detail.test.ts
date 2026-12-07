@@ -107,11 +107,9 @@ describe("plant-detail: reading time (13.4)", () => {
     ).toBe("Read at 2026-12-08 14:00:00 UTC (time estimated)");
   });
 
-  it("an unknown time never shows a fake timestamp (C2 Q4 placeholder)", () => {
+  it("an unknown time shows no time line at all (C2 Q4 answered: B6 never sends one)", () => {
     const latest = plantFixture({}).latest;
-    expect(readingTimeLine(latest ? { ...latest, time_status: "unknown" } : null)).toBe(
-      "Reading time unknown.",
-    );
+    expect(readingTimeLine(latest ? { ...latest, time_status: "unknown" } : null)).toBeNull();
   });
 
   it("no reading at all shows no time line", () => {

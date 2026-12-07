@@ -6,8 +6,9 @@ import type { PlantSummary } from "../../api/types";
 // --- Plain decision functions (card C2: pulled out of the screen so tests
 // --- need no browser) ---
 
-// Card C2 stop-and-ask question 3: the spec does not fix the words shown for
-// each plant-list status. These placeholder words are flagged in the PR.
+// Status words fixed by Kayden (C2 Q3 answered): "OK", "Needs attention"
+// (also covers a retired stake), "Stake offline" (the stake stopped syncing,
+// matching the banner), "No readings yet" (matches the 13.3 empty state).
 export function statusLabel(status: PlantSummary["status"]): string {
   switch (status) {
     case "ok":
@@ -15,9 +16,9 @@ export function statusLabel(status: PlantSummary["status"]): string {
     case "attention":
       return "Needs attention";
     case "offline":
-      return "Offline";
+      return "Stake offline";
     case "no_data":
-      return "No data yet";
+      return "No readings yet";
   }
 }
 

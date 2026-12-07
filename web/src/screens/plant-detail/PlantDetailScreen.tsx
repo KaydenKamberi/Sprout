@@ -47,10 +47,13 @@ export function formatUtc(t: string): string {
 }
 
 // The time of the latest reading, marked as estimated when it is one (13.4).
-// Unknown time: stop-and-ask question 4 — placeholder wording, flagged in PR.
+// C2 Q4 answered: B6 (answer 6) never picks a reading with no time as
+// `latest`, so "Reading time unknown." is gone — a plant whose only readings
+// have no time gets latest: null and the "No readings yet" empty state. If an
+// unknown-time latest ever arrived anyway, we show no time line rather than a
+// fake timestamp.
 export function readingTimeLine(latest: LatestReading | null): string | null {
-  if (!latest) return null;
-  if (latest.time_status === "unknown") return "Reading time unknown.";
+  if (!latest || latest.time_status === "unknown") return null;
   const estimated = latest.time_status === "estimated" ? " (time estimated)" : "";
   return `Read at ${formatUtc(latest.t)}${estimated}`;
 }
