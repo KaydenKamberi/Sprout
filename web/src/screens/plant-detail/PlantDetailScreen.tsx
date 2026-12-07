@@ -2,7 +2,6 @@ import { useParams } from "react-router";
 import { errorMessage } from "../../api/client";
 import { usePlant, usePlantAlerts } from "../../api/hooks";
 import type { Alert, LatestReading, PlantDetail } from "../../api/types";
-import "./PlantDetailScreen.css";
 
 // --- Plain decision functions (card C2: pulled out of the screen so tests
 // --- need no browser) ---
@@ -65,6 +64,9 @@ export function offlineBannerLine(alerts: Alert[], device: PlantDetail["device"]
 }
 
 // --- Screen ---
+// C2 logic merged with D4's design system: shared classes from index.css
+// (screen, block, ph-chip); C2-specific classes (offline-banner,
+// moisture-line, ...) live in the C2 section of index.css. No per-screen CSS.
 export default function PlantDetailScreen() {
   const { plantId } = useParams();
   const id = parsePlantId(plantId);
@@ -113,7 +115,10 @@ export default function PlantDetailScreen() {
       {banner && <p className="offline-banner">{banner}</p>}
       {alertsError && (
         <p className="screen-state screen-state--error">
-          {ALERTS_ERROR_TEXT} <button type="button" className="retry-button" onClick={() => refetchAlerts()}>Retry</button>
+          {ALERTS_ERROR_TEXT}{" "}
+          <button type="button" className="retry-button" onClick={() => refetchAlerts()}>
+            Retry
+          </button>
         </p>
       )}
       <h1>{plant.name}</h1>
@@ -126,9 +131,9 @@ export default function PlantDetailScreen() {
           ))}
         </ul>
       )}
-      <p className="screen-note">
-        Placeholder note: the 14-day chart, stat cards, water now and the learning model arrive with C3.
-      </p>
+      <div className="block">
+        <span className="ph-chip">Chart, stat cards, water now and the learning model arrive with C3</span>
+      </div>
     </section>
   );
 }

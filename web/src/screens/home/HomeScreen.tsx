@@ -2,7 +2,6 @@ import { Link } from "react-router";
 import { errorMessage } from "../../api/client";
 import { usePlants } from "../../api/hooks";
 import type { PlantSummary } from "../../api/types";
-import "./HomeScreen.css";
 
 // --- Plain decision functions (card C2: pulled out of the screen so tests
 // --- need no browser) ---
@@ -31,6 +30,9 @@ export function moistureLine(moisturePct: number | null): string {
 }
 
 // --- Screen ---
+// C2 logic merged with D4's design system: shared classes from index.css
+// (screen, screen-subtitle, block, ph-chip); C2-specific classes (plant-list,
+// plant-status, ...) live in the C2 section of index.css. No per-screen CSS.
 export default function HomeScreen() {
   const { data: plants, isLoading, error, refetch } = usePlants();
 
@@ -67,7 +69,9 @@ export default function HomeScreen() {
   return (
     <section className="screen">
       <h1>Home</h1>
-      <p>Your plants at a glance: status and the latest soil moisture index.</p>
+      <p className="screen-subtitle">
+        Your plants at a glance: status and the latest soil moisture index.
+      </p>
       <ul className="plant-list">
         {plants.map((p) => (
           <li key={p.id} className="plant-card">
