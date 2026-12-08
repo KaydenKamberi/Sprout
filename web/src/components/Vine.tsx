@@ -2,7 +2,7 @@ import { STEM_D, LEAF_TRANSFORMS, TENDRIL_PATHS } from "./vineData";
 
 // Leaf index nearest each menu item's centre: the mockup's items are 64px tall,
 // starting 26px down, and the vine's leaves sit at fixed heights along the stem.
-const ITEM_LEAVES = [1, 3, 5, 8, 10, 12];
+const ITEM_LEAVES = [1, 3, 5, 8];
 
 export default function Vine({ activeItem }: { activeItem: number }) {
   const currentLeaf = activeItem >= 0 ? ITEM_LEAVES[activeItem] : -1;
