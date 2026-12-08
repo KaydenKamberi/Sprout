@@ -5,11 +5,11 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: true,
-    allowedHosts: true,
+    allowedHosts: [".replit.dev", ".repl.co"],
   },
   preview: {
     host: true,
-    allowedHosts: true,
+    allowedHosts: [".replit.dev", ".repl.co"],
   },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
