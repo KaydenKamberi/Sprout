@@ -60,8 +60,9 @@ def client():
     return TestClient(app)
 
 
-def make_account(db_session, email="eli@sprout.local", timezone="America/Los_Angeles") -> Account:
-    account = Account(email=email, password_hash="x", timezone=timezone)
+def make_account(db_session, email=None, timezone="America/Los_Angeles") -> Account:
+    n = next(_item_counter)
+    account = Account(email=email or f"eli-{n}@sprout.local", password_hash="x", timezone=timezone)
     db_session.add(account)
     db_session.commit()
     return account
@@ -83,14 +84,14 @@ def make_species(db_session, days=Decimal("4.0")) -> Species:
 
 
 def make_plant(db_session, account, species, **over) -> Plant:
-    plant = Plant(
+    defaults = dict(
         account_id=account.id,
         species_id=species.id,
         name="Basil",
         moisture_threshold=Decimal("30.0"),
         jar_capacity_ml=1000,
-        **over,
     )
+    plant = Plant(**{**defaults, **over})
     db_session.add(plant)
     db_session.commit()
     return plant
@@ -140,7 +141,8 @@ def make_alert(db_session, plant, type_, **over) -> Alert:
 
 
 def make_request(db_session, plant, **over) -> WaterRequest:
-    request = WaterRequest(plant_id=plant.id, requested_at=now(), **over)
+    defaults = dict(plant_id=plant.id, requested_at=now())
+    request = WaterRequest(**{**defaults, **over})
     db_session.add(request)
     db_session.commit()
     return request
@@ -313,7 +315,7 @@ def test_tz_posix_falls_back_to_la_with_a_warning_for_a_missing_zone(db_session,
         config = build_config(db_session, device)
 
     assert config["tz_posix"] == "PST8PDT,M3.2.0,M11.1.0"
-    assert any("Mars/Olympus_Mons" in record.message for record in caplog.records)
+    assert "Mars/Olympus_Mons" in caplog.text
 
 
 # --- dry_raw and wet_raw ---
@@ -351,8 +353,8 @@ def test_calibration_is_null_for_uncalibrated_retired_or_no_plant(db_session):
 
 def test_water_request_id_is_the_oldest_pending_request(db_session):
     device, plant = planted_device(db_session)
-    older = make_request(db_session, plant)
-    make_request(db_session, plant, requested_at=now())
+    older = make_request(db_session, plant, requested_at=now() - timedelta(minutes=5))
+    make_request(db_session, plant)
     make_request(db_session, plant, outcome="expired")
 
     assert build_config(db_session, device)["water_request_id"] == older.id
