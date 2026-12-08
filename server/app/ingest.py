@@ -23,6 +23,12 @@ from app.schemas.upload import ReadingsUpload, UploadEvent, UploadReading
 # 90 days). Times are compared with received_at, the moment this batch reached the server.
 FUTURE_SLACK = timedelta(minutes=5)
 MAX_AGE = timedelta(days=90)
+# 8.3: sent_time must be "within 5 min of server time when not null". B3 Stop-and-ask 2
+# (approved): a sent_time outside that range is treated as null and received_at becomes
+# the re-dating anchor; the batch is not rejected, but one reject_log row records it.
+SENT_TIME_TOLERANCE = timedelta(minutes=5)
+SENT_TIME_REJECT_REASON = "sent_time off by more than 5 min; used received_at"
+AGE_REJECT_REASON = "device_time is older than 90 days"
 
 
 @dataclass
@@ -52,7 +58,7 @@ def _time_problem(t: datetime | None, received_at: datetime) -> str | None:
     if t > received_at + FUTURE_SLACK:
         return "device_time is in the future"
     if t < received_at - MAX_AGE:
-        return "device_time is older than 90 days"
+        return AGE_REJECT_REASON
     return None
 
 
@@ -117,7 +123,16 @@ def ingest_batch(
     received_at = to_utc_naive(received_at)
     serial = device.serial
     result = IngestResult()
-    anchor = to_utc_naive(upload.sent_time) or received_at
+    # The re-dating anchor (10.1 step 6): sent_time, or received_at when sent_time is
+    # null. B3 Stop-and-ask 2 (approved): a sent_time more than 5 min off is treated as
+    # null, logged once, and the batch carries on with received_at as the anchor.
+    sent_time = to_utc_naive(upload.sent_time)
+    anchor = received_at
+    if sent_time is not None:
+        if abs(sent_time - received_at) > SENT_TIME_TOLERANCE:
+            _reject(session, serial, received_at, SENT_TIME_REJECT_REASON, upload)
+        else:
+            anchor = sent_time
     plant = session.get(Plant, device.plant_id) if device.plant_id is not None else None
     latest_before = session.scalar(
         select(func.max(Reading.device_time)).where(Reading.device_id == device.id)
@@ -125,6 +140,7 @@ def ingest_batch(
     batch_times: list[datetime] = []
 
     # Step 4: readings.
+    age_reject_times: list[datetime] = []  # device_times of readings rejected only for age
     seen_ids = set(
         session.scalars(
             select(Reading.reading_id).where(
@@ -137,6 +153,8 @@ def ingest_batch(
             _reject(session, serial, received_at, problem, r)
             result.readings_rejected += 1
             result.rejections.append(f"{r.reading_id}: {problem}")
+            if problem == AGE_REJECT_REASON and r.device_time is not None:
+                age_reject_times.append(to_utc_naive(r.device_time))
             continue
         if r.reading_id in seen_ids:
             result.readings_repeated += 1
@@ -215,6 +233,21 @@ def ingest_batch(
             request = session.get(WaterRequest, e.request_id)
             request.outcome = "refused" if e.delivery == "refused" else "delivered"
             request.resolved_at = received_at
+
+    # B3 Stop-and-ask 4 (approved, 8.3): readings rejected only for age become one
+    # labelled gap for the batch, so the chart shows the gap instead of losing the items
+    # silently. Events rejected for age go only to reject_log.
+    if age_reject_times:
+        session.add(
+            DataGap(
+                device_id=device.id,
+                plant_id=device.plant_id,
+                received_at=received_at,
+                dropped_count=len(age_reject_times),
+                gap_start=min(age_reject_times),
+                gap_end=max(age_reject_times),
+            )
+        )
 
     # Step 7: a reported buffer overflow becomes a labelled gap.
     if upload.dropped_count > 0:
