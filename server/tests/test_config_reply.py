@@ -311,6 +311,8 @@ def test_tz_posix_falls_back_to_la_with_a_warning_for_a_missing_zone(db_session,
     plant = make_plant(db_session, account, make_species(db_session))
     device = make_device(db_session, account=account, plant=plant)
 
+    tz_logger = logging.getLogger("app.config_reply")
+    tz_logger.disabled = False  # alembic's fileConfig disables loggers made before it runs
     with caplog.at_level(logging.WARNING, logger="app.config_reply"):
         config = build_config(db_session, device)
 
