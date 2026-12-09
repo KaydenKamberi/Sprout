@@ -15,6 +15,8 @@ uv pip install --target .cache/sprout-server -r .cache/sprout-server-requirement
 
 The API loads these Python packages from `.cache/sprout-server`. Rerun the install commands after importing a fresh copy or changing a lockfile.
 
+If you add or update an npm package inside Replit, check `web/package-lock.json` for `package-firewall.replit.internal` and replace it with `https://registry.npmjs.org` before committing. That address only works inside Replit and breaks CI.
+
 The shared `.replit` file is committed. Only include changes to it when they are intentional; Replit may edit it on its own.
 
 ## Checks and database
