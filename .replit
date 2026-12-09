@@ -28,3 +28,5 @@ localPort = 8000
 externalPort = 8000
 
 [workflows]
+
+[nix]
