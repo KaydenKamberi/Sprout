@@ -112,14 +112,11 @@ Variable names only (spec 5.2). The values are never written here.
 
 **What was done:** ______
 
-### 8. cloudflared and the named tunnel
+### 8. Tailscale Funnel
 
-> Install cloudflared, create a named tunnel for the hostname (Q19), and install it as a service.
+Install Tailscale, sign in to Kayden's Tailscale account, enable Funnel, point Funnel on port 443 at 127.0.0.1:8000, make sure it survives a reboot, and record the ts.net address (Q19).
 
-**Status:** not done yet (blocked on the hostname, Q19)
-
-- The tunnel forwards `https://<hostname>` to `127.0.0.1:8000` (spec 5.1).
-- Check by hand (B16 section 6): the `/api` address answers over HTTPS through the tunnel.
+**Status:** not done yet
 
 **What was done:** ______
 
