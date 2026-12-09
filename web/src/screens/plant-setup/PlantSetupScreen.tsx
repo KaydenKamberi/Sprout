@@ -1,3 +1,4 @@
+import "./PlantSetupScreen.css";
 export default function PlantSetupScreen() {
   return (
     <section className="screen">

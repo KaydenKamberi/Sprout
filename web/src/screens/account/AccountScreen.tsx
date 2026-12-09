@@ -1,3 +1,4 @@
+import "./AccountScreen.css";
 import { useState } from "react";
 
 export default function AccountScreen() {

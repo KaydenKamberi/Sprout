@@ -1,3 +1,4 @@
+import "./SignupScreen.css";
 export default function SignupScreen() {
   return (
     <div className="auth-shell">
