@@ -1,0 +1,31 @@
+# systemd unit for the Sprout API (task card B16; spec 5.1, 5.2, 15.4 step 7).
+#
+# Install (as an admin on the server):
+#   sudo cp /opt/sprout/server/deploy/sprout-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now sprout-api
+#
+# One uvicorn worker, so each scheduled job runs exactly once (5.1). Listens on
+# 127.0.0.1:8000 only; HTTPS arrives through the Cloudflare Tunnel. Secrets come from
+# /etc/sprout/sprout.env (5.2), never from this file.
+
+[Unit]
+Description=Sprout API (FastAPI + uvicorn, one worker)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=simple
+User=sprout
+Group=sprout
+WorkingDirectory=/opt/sprout/server
+EnvironmentFile=/etc/sprout/sprout.env
+# Turns the scheduled jobs on (app/jobs/scheduler.py). Off everywhere else, including tests.
+Environment=SPROUT_SCHEDULER=1
+# uv is installed for all users at /usr/local/bin/uv (docs/server-setup.md, step 3).
+ExecStart=/usr/local/bin/uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
