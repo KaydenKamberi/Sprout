@@ -25,7 +25,7 @@ It is part of the Fri 4 Dec milestone (spec 4.1): "a real stake reading is store
 
 **Must be done before this card can pass:**
 
-- **B16, live server on Oracle Cloud (Kayden; no pull request yet):** the API, MySQL and the tunnel run on the Oracle machine, under the real hostname. **The hostname is Open Q19** (placeholder: a cheap domain with `sprout.<domain>`).
+- **B16, live server on Oracle Cloud (Kayden; no pull request yet):** the API, MySQL and the tunnel run on the Oracle machine, under the real hostname. **The hostname is Open Q19** (placeholder: the server's Tailscale Funnel address, `https://<machine>.<tailnet>.ts.net`).
 - **B3, ingest endpoint (Eli; no pull request yet):** `POST /api/readings` stores the reading.
 - **B5, config reply (Eli; no pull request yet):** the 200 reply carries the config. B3's safe placeholder config also replies 200, so this card can pass on B3 alone if B5 is late. Say which one answered in the pull request.
 - **B17, provisioning tools (Eli; pull request #11, open):** `create_device` makes this stake's `devices` row on the live server and prints its serial, device key and claim code once.
@@ -77,7 +77,7 @@ It is part of the Fri 4 Dec milestone (spec 4.1): "a real stake reading is store
 ### Hands-on steps (for Kayden)
 
 1. [ ] **Create the stake on the live server:** run B17's `create_device` there (with Claude Code over SSH). Copy the serial and device key into `include/secrets.h`, never into any committed file. Put the claim code on a sticker on the stake (10.8).
-2. [ ] **Put the live address in `secrets.h`:** `https://<hostname>` (Q19). Not a quick-tunnel address, which changes on every restart (5.3).
+2. [ ] **Put the live address in `secrets.h`:** `https://<machine>.<tailnet>.ts.net` (Q19). Use the fixed Funnel address, never a temporary one (5.3).
 3. [ ] Flash and open the monitor (commands below). On the **hotspot in the classroom**: record the G2 times and the `G2 PASS` line.
 4. [ ] Repeat on **home WiFi**: record the G2 times again.
 5. [ ] **First reading:** let it post the reading. Status 200, and a config in the reply.
@@ -161,7 +161,7 @@ Bench-check before soldering (Q6): the stake boots normally with every part conn
 
 #### Spec 5.3 Hostname (Open Q19)
 
-A named Cloudflare Tunnel needs a domain added to a free Cloudflare account. A free "quick tunnel" address changes on every restart, and the stake's server URL is written into its flash, so a quick tunnel will not do. Placeholder: buy a cheap domain (about $10 a year) and use a subdomain such as sprout.\<domain>. Record it before B17 (provisioning), week of 16 Nov.
+The address is the server's Tailscale Funnel name, https://\<machine>.\<tailnet>.ts.net (the machine's name, then the name of the Tailscale network, or tailnet), known once step 8 of 15.4 is done (B16). Tailscale runs on its free Personal plan, in a Tailscale account in Kayden's name. Funnel works only on the tailnet's own ts.net name and only on ports 443, 8443 and 10000; its TLS certificates are automatic. The address stays fixed unless the machine is renamed, so never rename the machine after a stake is provisioned: the stake's server URL is written into its flash, and a new address means re-provisioning the stake over USB. No domain is bought. Record the address in Q19 before provisioning a real stake (B17, A9a).
 
 #### Spec 7.8 WiFi networks
 
@@ -363,6 +363,6 @@ The spec doesn't answer these. Don't invent an answer: ask in the pull request (
    - this card waits for A8.6.
 
    Which one? The team plan already clears test rows on the live server before 18 Dec.
-3. **The hostname (Q19).** Has the domain been bought and the named tunnel set up (B16)? This card can't pass on a quick-tunnel address (5.3).
+3. **The hostname (Q19).** Is Funnel set up (B16, 15.4 step 8) and its address, `https://<machine>.<tailnet>.ts.net`, recorded in Q19? This card can pass only on the fixed Funnel address, never a temporary one (5.3).
 4. **G2's POST target.** G2 says "a real HTTPS POST to a test endpoint"; at A9a it is "repeated against the live server". Is an empty-batch POST to `/api/readings` with the device key the right live endpoint (it is the only one a stake may call, 8.4)?
 5. **Which stake on the live server.** Is this stake the one that A13, the 72-hour run, and A14, the live plant, will use? If so, its serial and key from step 1 are kept, and the claim code goes on its sticker now.
