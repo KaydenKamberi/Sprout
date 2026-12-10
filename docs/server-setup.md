@@ -18,7 +18,7 @@ These are placeholders decided for B16. The B16 pull request lists them.
 | API service | `sprout-api`, listening on 127.0.0.1:8000 (spec 5.1) |
 | `PHOTO_DIR` | `/var/lib/sprout/photos` |
 | Backup clone | `/var/lib/sprout/backups` (a local clone of the backup repository; `BACKUP_DIR` setting, this is its default) |
-| Backup repository | `KaydenKamberi/sprout-backups`, private, pushed through a deploy key (`BACKUP_REMOTE`; placeholder, B16 question 4) |
+| Backup repository | `KaydenKamberi/sprout-backups`, private, pushed through a deploy key made on the server (step 9). `BACKUP_REMOTE=git@github-backups:KaydenKamberi/sprout-backups.git` |
 | MySQL container | `sprout-mysql` (`MYSQL_CONTAINER` setting, this is its default) |
 | Hostname | Still open (Q19). Placeholder: `sprout.<domain>` |
 | uv | Installed for all users at `/usr/local/bin/uv` (the systemd unit runs it from there) |
@@ -124,10 +124,48 @@ Install Tailscale, sign in to Kayden's Tailscale account, enable Funnel, point F
 
 > Run the first backup by hand and check it arrives off the server.
 
-**Status:** not done yet (needs the backup repository and its deploy key, B16 question 4)
+**Status:** not done yet
 
-- Clone the backup repository to `/var/lib/sprout/backups`, as `sprout`, over SSH with the deploy key (write access).
-- In that clone, set a git `user.name` and `user.email` for the backup commits.
+**The deploy key.** It is made on the server; GitHub never hands one out. Only the public half (`.pub`) is pasted into GitHub. The private half never leaves the server: never paste it into a chat, this repo or `sprout.env`. If the server is lost, delete the old key under the repo's Deploy keys and make a new one on the new machine.
+
+1. On GitHub, create `KaydenKamberi/sprout-backups`: **Private**, with **"Add a README file"** ticked, so it has a `main` branch.
+2. On the server, make the key as `sprout`:
+
+   ```bash
+   sudo -u sprout mkdir -p -m 700 /home/sprout/.ssh
+   sudo -u sprout ssh-keygen -t ed25519 -N "" -C "sprout-backups deploy key" -f /home/sprout/.ssh/sprout_backups
+   sudo -u sprout cat /home/sprout/.ssh/sprout_backups.pub
+   ```
+
+3. On GitHub, open `sprout-backups`, then **Settings**, **Deploy keys**, **Add deploy key**. Title `Oracle server backup`, paste the `ssh-ed25519 ...` line from the `.pub` file, **tick "Allow write access"**, then **Add key**.
+4. Give the key its own SSH host name, `github-backups`, so it is used for this repository only (a deploy key works for one repository):
+
+   ```bash
+   sudo -u sprout tee -a /home/sprout/.ssh/config <<'EOF'
+   Host github-backups
+     HostName github.com
+     User git
+     IdentityFile ~/.ssh/sprout_backups
+     IdentitiesOnly yes
+   EOF
+   ```
+
+5. Check it: `sudo -u sprout ssh -T git@github-backups`. The first time, accept GitHub's host key only after checking its fingerprint against GitHub's published SSH key fingerprints. Success prints `Hi KaydenKamberi/sprout-backups! You've successfully authenticated...`.
+
+**The clone and the setting.**
+
+6. Clone the backup repository as `sprout`:
+
+   ```bash
+   sudo install -d -o sprout -g sprout /var/lib/sprout
+   sudo -u sprout git clone git@github-backups:KaydenKamberi/sprout-backups.git /var/lib/sprout/backups
+   ```
+
+7. In that clone, set a git `user.name` and `user.email` for the backup commits.
+8. In `/etc/sprout/sprout.env`, set `BACKUP_REMOTE=git@github-backups:KaydenKamberi/sprout-backups.git`.
+
+**The first backup.**
+
 - Run the job once, as `sprout`, with the settings loaded: from `/opt/sprout/server`, `uv run python -m app.jobs.backup`. It prints `Backup succeeded` or `Backup FAILED` with the reason, never the password.
 - Check on GitHub that the dump and photos arrived.
 - After that it runs by itself daily at 10:00 UTC inside `sprout-api` (spec 10.5); its log lines are in `journalctl -u sprout-api`.
