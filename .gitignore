@@ -26,9 +26,7 @@ firmware/include/secrets.h
 .DS_Store
 Thumbs.db
 
-# Replit's own setup files stay out of the shared repository
-.replit
-replit.nix
+# Shared Replit setup is committed
 .upm/
 
 # Simulator output (tools/simulate/README.md)

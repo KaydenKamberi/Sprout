@@ -1,0 +1,32 @@
+modules = ["nodejs-22", "python-3.12", "web"]
+run = """
+set -e
+
+if [ ! -d web/node_modules ]; then
+  npm --prefix web ci
+fi
+
+if [ ! -d .cache/sprout-server ]; then
+  mkdir -p .cache
+  uv export --project server --locked --no-dev --no-emit-project -o .cache/sprout-server-requirements.txt
+  uv pip install --target .cache/sprout-server -r .cache/sprout-server-requirements.txt
+fi
+
+PYTHONPATH="$PWD/.cache/sprout-server:$PWD/server" python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+api_pid=$!
+trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+
+npm --prefix web run dev -- --host 0.0.0.0 --port 5000
+"""
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 8000
+externalPort = 8000
+
+[workflows]
+
+[nix]
