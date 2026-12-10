@@ -206,6 +206,8 @@ def copy_photos(photo_dir: Path | None, clone: Path) -> None:
     if photo_dir is None or not photo_dir.is_dir():
         logger.warning("Backup: photo folder %s not found; photos not copied", photo_dir)
         return
+    # Intended: copy only, never delete. A photo removed from PHOTO_DIR stays in the
+    # backup, so a backup can never lose a photo.
     shutil.copytree(photo_dir, clone / PHOTOS_IN_CLONE, dirs_exist_ok=True)
 
 

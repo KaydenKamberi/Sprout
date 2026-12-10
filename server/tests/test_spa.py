@@ -30,7 +30,10 @@ def dist(tmp_path: Path) -> Path:
 def app_with_dashboard(dist_dir: Path) -> FastAPI:
     """A fresh app with every real route and error handler, plus the dashboard."""
     fresh = FastAPI()
-    fresh.router.routes.extend(real_app.router.routes)
+    # Leave out the real app's own dashboard route (present when web/dist was built).
+    fresh.router.routes.extend(
+        r for r in real_app.router.routes if getattr(r, "path", None) != "/{path:not_api_path}"
+    )
     for key, handler in real_app.exception_handlers.items():
         fresh.add_exception_handler(key, handler)
     assert add_dashboard(fresh, dist_dir) is True

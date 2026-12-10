@@ -34,6 +34,9 @@ uv run alembic upgrade head
 echo "==> Dashboard build (npm ci, npm run build -> web/dist)"
 cd "${REPO_DIR}/web"
 npm ci
+# Mock data on purpose for now: no plant is recording yet, and a plain build uses the
+# built-in mock data (web/src/api/client.ts). Switching to real data
+# (VITE_USE_MOCKS=0 npm run build) is planned in GitHub issue #31.
 npm run build
 
 echo "==> Restarting sprout-api"

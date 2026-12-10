@@ -6,7 +6,7 @@
 #   sudo systemctl enable --now sprout-api
 #
 # One uvicorn worker, so each scheduled job runs exactly once (5.1). Listens on
-# 127.0.0.1:8000 only; HTTPS arrives through the Cloudflare Tunnel. Secrets come from
+# 127.0.0.1:8000 only; HTTPS arrives through Tailscale Funnel. Secrets come from
 # /etc/sprout/sprout.env (5.2), never from this file.
 
 [Unit]
