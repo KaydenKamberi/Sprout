@@ -169,6 +169,7 @@ Install Tailscale, sign in to Kayden's Tailscale account, enable Funnel, point F
 - Run the job once, as `sprout`, with the settings loaded: from `/opt/sprout/server`, `uv run python -m app.jobs.backup`. It prints `Backup succeeded` or `Backup FAILED` with the reason, never the password.
 - Check on GitHub that the dump and photos arrived.
 - After that it runs by itself daily at 10:00 UTC inside `sprout-api` (spec 10.5); its log lines are in `journalctl -u sprout-api`.
+- **Check the backup repository's size** at the G32 restore test (Fri 11 Dec) and the demo-day rehearsal (week of 19 Apr): on GitHub, or with `git count-objects -vH` in the clone. Git history keeps every old dump, so the repository grows by one dump a day; this was accepted in the B16 pull request (question 5). Raise it with the team if it nears 1 GB.
 
 **What was done:** ______
 
@@ -179,6 +180,15 @@ Install Tailscale, sign in to Kayden's Tailscale account, enable Funnel, point F
 **Status:** not done yet
 
 - Run as `sprout`: `sudo -u sprout /opt/sprout/server/deploy/deploy.sh`.
-- Its last step runs `sudo systemctl restart sprout-api`, so `sprout` needs a sudoers rule allowing exactly that one command, and nothing else.
+- Its last step runs `sudo systemctl restart sprout-api`, so `sprout` may run exactly that one command as root, and nothing else (decided in the B16 pull request, question 4). Set it up once:
+  1. Open a new rule file with `visudo`, which refuses to save a broken rule: `sudo visudo -f /etc/sudoers.d/sprout-deploy`
+  2. Put in this one line, save and close:
+
+     ```
+     sprout ALL=(root) NOPASSWD: /usr/bin/systemctl restart sprout-api
+     ```
+
+  3. Check it: `sudo -u sprout sudo -n -l` should list only that command, and `sudo -u sprout sudo -n systemctl restart sprout-api` should restart the API without asking for a password.
+- Never give `sprout` any other sudo rights: it runs the internet-facing app.
 
 **What was done:** ______
