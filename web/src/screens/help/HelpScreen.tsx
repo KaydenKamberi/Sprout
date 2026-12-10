@@ -1,13 +1,92 @@
 import "./HelpScreen.css";
+import {
+  alertHelp,
+  alertNotes,
+  commonQuestions,
+  refillNotes,
+  refillSteps,
+  syncFacts,
+} from "./helpContent";
+
+// C15 (part 1): the Help page (spec 3.7, 13.1). All text comes from
+// helpContent.ts, so help.test.ts can check it without a browser. Styles are
+// screen-specific in HelpScreen.css; shared classes and theme variables come
+// from index.css, so light and dark mode both work.
 export default function HelpScreen() {
   return (
     <section className="screen">
       <h1>Help</h1>
       <p className="screen-subtitle">
-        Alert meanings, the refill routine, how the sync window works, common
-        questions.
+        What the alerts mean, the refill routine, how the sync window works,
+        and answers to common questions.
       </p>
-      <div className="block"><span className="ph-chip">Help sections go here</span></div>
+
+      <div className="block">
+        <h2>What the alerts mean</h2>
+        <p className="help-note">
+          An alert appears on the plant's page while the problem is happening.
+          Here is what each one means and what to do about it.
+        </p>
+        <ul className="help-alerts">
+          {alertHelp.map((alert) => (
+            <li key={alert.type} className="help-alert">
+              <h3 className="help-alert-name">{alert.name}</h3>
+              <p>
+                <span className="help-label">What it means: </span>
+                {alert.meaning}
+              </p>
+              <p>
+                <span className="help-label">What to do: </span>
+                {alert.whatToDo}
+              </p>
+              <p>
+                <span className="help-label">When it goes away: </span>
+                {alert.clearsWhen}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <ul className="help-notes">
+          {alertNotes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="block">
+        <h2>The refill routine</h2>
+        <ol className="help-steps">
+          {refillSteps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <ul className="help-notes">
+          {refillNotes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="block">
+        <h2>How the sync window works</h2>
+        <ul className="help-facts">
+          {syncFacts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="block">
+        <h2>Common questions</h2>
+        <dl className="help-questions">
+          {commonQuestions.map((qa) => (
+            <div key={qa.question} className="help-question">
+              <dt>{qa.question}</dt>
+              <dd>{qa.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }
