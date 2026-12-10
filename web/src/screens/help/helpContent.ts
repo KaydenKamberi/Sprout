@@ -4,6 +4,20 @@ import type { AlertType } from "../../api/types";
 // help.test.ts can check every alert is explained without a browser.
 // The wording is written for the plant's owner, not for engineers.
 
+// The page's sections, used by the "on this page" links at the top. The id
+// must match the id on the section in HelpScreen.tsx.
+export interface HelpSection {
+  id: string;
+  title: string;
+}
+
+export const helpSections: HelpSection[] = [
+  { id: "alerts", title: "What the alerts mean" },
+  { id: "refill", title: "The refill routine" },
+  { id: "sync", title: "How the sync window works" },
+  { id: "questions", title: "Common questions" },
+];
+
 export interface AlertHelp {
   type: AlertType;
   name: string;

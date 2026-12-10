@@ -2,6 +2,57 @@
    screen-specific and use the theme variables, so light and dark mode
    both work. No inline styles (spec 10.9). */
 
+/* "On this page" links at the top of the page. */
+.help-toc {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--sidebar);
+  padding: 14px 18px;
+}
+
+.help-toc-title {
+  display: block;
+  font: 600 13.5px "Inter", sans-serif;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+
+.help-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.help-toc a {
+  color: var(--accent);
+  text-decoration: none;
+  min-height: 44px; /* 13.3: touch targets */
+  display: inline-flex;
+  align-items: center;
+}
+
+.help-toc a:hover {
+  text-decoration: underline;
+}
+
+/* Room so an anchored section heading is not glued to the viewport top. */
+.help-toc:target,
+.block[id] {
+  scroll-margin-top: 16px;
+}
+
+.help-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  max-width: 360px;
+}
+
 .help-note {
   color: var(--muted);
   margin-top: 10px;
