@@ -1,0 +1,9 @@
+/* Account screen (spec 13.1: email and password only).
+   Shared form classes (.form-field, .form-input, ...) live in index.css. */
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 480px;
+}

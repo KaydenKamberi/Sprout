@@ -1,3 +1,4 @@
+import "./LoginScreen.css";
 export default function LoginScreen() {
   return (
     <div className="auth-shell">

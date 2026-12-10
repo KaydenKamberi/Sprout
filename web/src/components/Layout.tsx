@@ -5,12 +5,12 @@ import "./Layout.css";
 
 type Theme = "light" | "dark";
 
-// Matches the six menu items in the D4 mockups; the vine marks the active one.
+// Matches the four menu items in the D4 mockups; the vine marks the active one.
+// No plant-specific links: every account has different plants, so plant pages
+// are reached from Home (issue #16).
 const NAV_ITEMS = [
-  { label: "Home", to: "/", match: (p: string) => p === "/" },
-  { label: "Plants", to: "/plants/1", match: (p: string) => /^\/plants\/\d+$/.test(p) || /^\/plants\/\d+\/diagnoses$/.test(p) },
+  { label: "Home", to: "/", match: (p: string) => p === "/" || p.startsWith("/plants") },
   { label: "Devices", to: "/devices", match: (p: string) => p.startsWith("/devices") },
-  { label: "History", to: "/plants/1/history", match: (p: string) => p.endsWith("/history") },
   { label: "Account", to: "/account", match: (p: string) => p === "/account" },
   { label: "Help", to: "/help", match: (p: string) => p === "/help" },
 ];
