@@ -24,6 +24,12 @@ INVALID_BODY_MESSAGE = "The upload body does not match the 8.1 format."
 NOT_FOUND = "not_found"
 INVALID_QUERY = "invalid_query"
 
+# B8's codes (B8 Stop-and-ask answers 2 and 12, approved by Kayden): failed claim
+# attempts are 429 rate_limited, and a write without the 8.7 JSON content type is
+# 415 unsupported_media_type.
+RATE_LIMITED = "rate_limited"
+UNSUPPORTED_MEDIA_TYPE = "unsupported_media_type"
+
 
 class ApiError(Exception):
     """An API error with an HTTP status, a code and a message (spec 10.6)."""
