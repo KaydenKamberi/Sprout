@@ -38,7 +38,7 @@ describe("help: every alert is explained for the plant's owner", () => {
 });
 
 describe("help: finding your way around the page", () => {
-  it("there is an 'on this page' link for every section on the page", () => {
+  it("there is a tab for every section on the page", () => {
     expect(helpSections.map((s) => s.title)).toEqual([
       "What the alerts mean",
       "The refill routine",

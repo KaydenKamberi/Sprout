@@ -2,47 +2,35 @@
    screen-specific and use the theme variables, so light and dark mode
    both work. No inline styles (spec 10.9). */
 
-/* "On this page" links at the top of the page. */
-.help-toc {
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  background: var(--sidebar);
-  padding: 14px 18px;
-}
-
-.help-toc-title {
-  display: block;
-  font: 600 13.5px "Inter", sans-serif;
-  color: var(--muted);
-  letter-spacing: 0.02em;
-  margin-bottom: 6px;
-}
-
-.help-toc ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* The tab bar across the top (help-centre style): one row of section tabs,
+   the active one picked out in the accent colour. Only the selected
+   section's panel shows below it. */
+.help-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  gap: 2px 6px;
+  border-bottom: 1px solid var(--edge);
 }
 
-.help-toc a {
-  color: var(--accent);
-  text-decoration: none;
+.help-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 10px 14px;
   min-height: 44px; /* 13.3: touch targets */
-  display: inline-flex;
-  align-items: center;
+  color: var(--muted);
+  font: 600 14px "Inter", sans-serif;
+  cursor: pointer;
 }
 
-.help-toc a:hover {
-  text-decoration: underline;
+.help-tab:hover {
+  color: var(--text);
 }
 
-/* Room so an anchored section heading is not glued to the viewport top. */
-.help-toc:target,
-.block[id] {
-  scroll-margin-top: 16px;
+.help-tab--active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 .help-search {

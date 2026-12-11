@@ -4,8 +4,8 @@ import type { AlertType } from "../../api/types";
 // help.test.ts can check every alert is explained without a browser.
 // The wording is written for the plant's owner, not for engineers.
 
-// The page's sections, used by the "on this page" links at the top. The id
-// must match the id on the section in HelpScreen.tsx.
+// The page's sections, used by the tab bar at the top. The id must match the
+// panel it shows in HelpScreen.tsx.
 export interface HelpSection {
   id: string;
   title: string;
