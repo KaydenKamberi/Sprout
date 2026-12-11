@@ -9,7 +9,6 @@ secret; CI has none) because claim_code_hash reads it from the environment.
 
 from datetime import UTC, datetime
 from decimal import Decimal
-from itertools import count
 from types import SimpleNamespace
 
 import pytest
@@ -77,8 +76,8 @@ DEVICE_ITEM_KEYS = {
     "latest_raw_at",
 }
 
-_serials = count(1)
-_item_ids = count(1)
+_serials = iter(range(1, 1000))
+_item_ids = iter(range(1, 1000000))
 
 
 def now() -> datetime:
@@ -545,7 +544,8 @@ def test_an_unknown_species_is_404(db_session, client):
     make_account(db_session)
     make_species(db_session)
 
-    response = client.post("/api/plants", json=plant_payload(make_species(db_session), species_id=999))
+    response = client.post(
+        "/api/plants", json=plant_payload(make_species(db_session), species_id=999))
 
     assert response.status_code == 404
     assert response.json() == SPECIES_NOT_FOUND_404
