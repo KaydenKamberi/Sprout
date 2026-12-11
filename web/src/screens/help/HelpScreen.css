@@ -1,1 +1,118 @@
-/* Help screen (spec 13.1). Styles are added when the screen is built; shared styles live in index.css. */
+/* Help screen (spec 13.1). Shared styles live in index.css; these are
+   screen-specific and use the theme variables, so light and dark mode
+   both work. No inline styles (spec 10.9). */
+
+/* The tab bar across the top (help-centre style): one row of section tabs,
+   the active one picked out in the accent colour. Only the selected
+   section's panel shows below it. */
+.help-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.help-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 10px 14px;
+  min-height: 44px; /* 13.3: touch targets */
+  color: var(--muted);
+  font: 600 14px "Inter", sans-serif;
+  cursor: pointer;
+}
+
+.help-tab:hover {
+  color: var(--text);
+}
+
+.help-tab--active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.help-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  max-width: 360px;
+}
+
+.help-note {
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.help-alerts {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Cards instead of a table, so it stays readable on a phone (full mobile
+   work is C10). */
+.help-alert {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.help-alert-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.help-label {
+  font-weight: 600;
+}
+
+.help-notes {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.help-steps {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.help-facts {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.help-questions {
+  margin: 14px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.help-question dt {
+  font-weight: 600;
+}
+
+.help-question dd {
+  margin: 4px 0 0 0;
+  color: var(--muted);
+}
