@@ -1,0 +1,127 @@
+/* MoistureChart.css (task card C3).
+Every colour is a CSS variable so Design (D3, pending — stop-and-ask Q1)
+can retheme the whole chart by editing this block only. Placeholder values
+borrow Megan's D4 theme variables (index.css) so light and dark both work. */
+
+.moisture-chart {
+  /* placeholder palette — swap these when D3 lands */
+  --chart-line: var(--accent); /* the moisture line itself */
+  --chart-threshold: var(--block-a); /* dashed threshold line */
+  --chart-marker-ok: var(--leaf2); /* watering delivered ok */
+  --chart-marker-problem: var(--block-a); /* failed or refused watering */
+  --chart-marker-unchecked: var(--leaf2); /* draws like ok until C3 Q2 */
+  --chart-gap: var(--block-b); /* shaded reported-gap area */
+  --chart-tick: var(--muted); /* axis tick text */
+
+  display: block;
+}
+
+/* 13.3 Layout: the chart is 240 px tall on a phone. */
+.moisture-chart-plot {
+  height: 360px;
+}
+
+@media (max-width: 640px) {
+  .moisture-chart-plot {
+    height: 240px;
+  }
+}
+
+/* The moisture line. stroke inherits into the path, so one rule covers
+Recharts' wrapper group and the path itself. */
+.moisture-chart .chart-line,
+.moisture-chart .chart-line path {
+  stroke: var(--chart-line);
+  stroke-width: 2;
+  fill: none;
+}
+
+/* Dashed threshold line (13.3). */
+.moisture-chart .chart-threshold,
+.moisture-chart .chart-threshold line {
+  stroke: var(--chart-threshold);
+  stroke-dasharray: 6 4;
+  stroke-width: 1.5;
+}
+
+/* Watering markers (13.3): ok drawn differently from failed/refused.
+Placeholder looks (C3 Q1): ok = solid, problem = dashed, unchecked =
+dotted with its own variable (C3 Q2). */
+.moisture-chart .chart-marker,
+.moisture-chart .chart-marker line {
+  stroke-width: 2;
+}
+
+.moisture-chart .chart-marker--ok,
+.moisture-chart .chart-marker--ok line {
+  stroke: var(--chart-marker-ok);
+}
+
+.moisture-chart .chart-marker--problem,
+.moisture-chart .chart-marker--problem line {
+  stroke: var(--chart-marker-problem);
+  stroke-dasharray: 4 4;
+}
+
+.moisture-chart .chart-marker--unchecked,
+.moisture-chart .chart-marker--unchecked line {
+  stroke: var(--chart-marker-unchecked);
+  stroke-dasharray: 2 4;
+}
+
+/* Shaded area behind a reported gap. */
+.moisture-chart .chart-gap-area,
+.moisture-chart .chart-gap-area rect {
+  fill: var(--chart-gap);
+  fill-opacity: 0.25;
+  stroke: none;
+}
+
+/* Axis tick text. */
+.moisture-chart .recharts-cartesian-axis-tick text {
+  fill: var(--chart-tick);
+  font-size: 11px;
+}
+
+/* Tooltip: text, soil moisture index and the "time estimated" note (13.4).
+Positioning is Recharts' job; only the look lives here. */
+.chart-tooltip {
+  background: var(--ph);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.chart-tooltip p {
+  margin: 0;
+}
+
+.chart-tooltip-note {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Gap ranges listed under the chart (Q3 placeholder wording). */
+.chart-gap-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Hidden table for screen readers (13.3): visually removed, fully readable
+by assistive tech. */
+.chart-sr-table {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
