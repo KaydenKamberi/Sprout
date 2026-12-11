@@ -109,7 +109,8 @@ def isolated_rate_limiter():
 
 @pytest.fixture
 def client():
-    return TestClient(app)
+    # raise_server_exceptions=False: the transaction test expects a real 500 reply.
+    return TestClient(app, raise_server_exceptions=False)
 
 
 def count(db_session, model) -> int:
