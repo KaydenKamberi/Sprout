@@ -94,6 +94,88 @@ the summary lines into the shared log.
   network blocks HTTPS. Try another network or another `TEST_URL`.
 - **Upload says the port is busy:** close the Serial Monitor (the bin icon on its panel) and upload again.
 
+## Running the pump test (A5)
+
+The pump test switches the pump MOSFET on pin D10, one key at a time, so you can prove the
+switch works with an LED first (gate **G9**) and then run the real pump (gate **G10**). It
+**never runs anything by itself**: nothing switches on until you press a key.
+
+| Key | What it does |
+| --- | --- |
+| `l` | D10 on for 2,000 ms, then off: the G9 LED check |
+| `p` | D10 on for 3,000 ms (`PUMP_RUN_MS`), then off: a pump run (G10) |
+
+Every other key is ignored, and a key pressed during a run never makes it longer.
+
+### Safety first (spec 6.3, 6.10). Read before every session at the bench
+
+- **G9 before G10.** Put an LED with its series resistor where the pump goes, and pass G9
+  first. Never connect the pump until G9 has passed.
+- **For A5, the pump is powered from the XIAO's 5V pin, with the board on USB.** The battery
+  stays unplugged. (Kayden's bench decision for A5; battery wiring and pump calibration come
+  in later cards.) In the wiring, the "pump rail node" is the XIAO's 5V pin.
+- **The parts nobody removes** are fitted from the start, even for the LED check:
+  - the 220 Ω resistor from D10 to the MOSFET gate;
+  - the 10 kΩ resistor from the gate to ground (it holds the pump off while the board starts);
+  - the 1N4007 diode across the pump, **striped end to the pump rail (+)**.
+- The IRLZ44N's legs, printed face toward you and legs down, are 1 gate, 2 drain, 3 source.
+  All grounds are one common ground.
+- **Water and the breadboard stay apart.** The pump stands under water in a cup, with its
+  tube into a second cup, well away from the board. Never run the pump dry for more than 2 s.
+- The program holds D10 off from its very first line, never runs longer than the 15 s
+  runtime cap, and always ends a run with D10 off.
+
+### 1. Pick the pump_test environment
+
+Open the `firmware` folder in VS Code (as in step 1 of the G2 section above). In the blue bar
+along the bottom, click the environment name and choose **env:pump_test** from the list at the
+top. This program needs no `secrets.h`.
+
+### 2. Upload
+
+1. Plug the board in with a USB-C data cable.
+2. Click **Upload**: the right-pointing arrow (→) in the bottom bar.
+3. Wait for **SUCCESS** in the panel that opens.
+
+If **Upload** says the port is busy, close the Serial Monitor (the bin icon on its panel) and
+click **Upload** again.
+
+### 3. Open the Serial Monitor
+
+1. Click the plug icon in the bottom bar (**Serial Monitor**). The speed (115200 baud) is set
+   for you.
+2. Press the board's reset button (**R**). You should see:
+
+   ```
+   pump_test 1.0
+   Sprout pump test (checkpoint A5 / gates G9 and G10). D10 is LOW.
+   Press a key (click inside the Serial Monitor panel first):
+     l  LED check, D10 HIGH for 2000 ms (G9)
+     p  pump run, D10 HIGH for 3000 ms (G10)
+   Any other key is ignored.
+   ```
+
+   The first line, `pump_test 1.0`, goes in the test log as the version.
+3. **Click inside the Serial Monitor panel** before pressing a key, so the key goes to the
+   board and not to the file you have open.
+
+### 4. Run it
+
+Press `l` (G9, with the LED in the pump's place) or `p` (G10, with the pump in water). Each run
+prints two lines:
+
+```
+PUMP ON for 3000 ms (pump run, G10)
+PUMP OFF after 3000 ms
+```
+
+The LED or pump must switch on at `PUMP ON` and stop cleanly at `PUMP OFF`. Copy these lines,
+with your measurements, into the test log (G9: LED fully on and fully off, gate and drain
+voltages, no flash at boot; G10: three runs, any board reset, whether the MOSFET got warm).
+
+If you ever see a line starting with `REFUSED:`, the run was longer than the 15 s cap and the
+pump was not switched on.
+
 ## For maintainers: the certificate bundle
 
 `certs/x509_crt_bundle` holds Mozilla's root certificates in the format ESP-IDF 5.5 reads.

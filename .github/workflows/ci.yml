@@ -97,3 +97,5 @@ jobs:
         run: |
           cp include/secrets.example.h include/secrets.h
           pio run -e net_test
+      - name: Build the A5 pump test program
+        run: pio run -e pump_test
