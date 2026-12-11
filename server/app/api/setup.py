@@ -297,8 +297,8 @@ async def update_plant(plant_id: int, request: Request) -> dict:
     """
     session = get_session()
     try:
+        body = await json_body(request)  # the media-type rule fires before any lookup
         plant = owned_plant(session, plant_id)
-        body = await json_body(request)
         updates: dict[str, Any] = {}
         if "name" in body:
             updates["name"] = parse_name(body["name"])
@@ -337,8 +337,8 @@ async def update_device(device_id: int, request: Request) -> dict:
     """
     session = get_session()
     try:
+        body = await json_body(request)  # the media-type rule fires before any lookup
         device = owned_device(session, device_id)
-        body = await json_body(request)
         if "name" in body:
             device.name = None if body["name"] is None else parse_name(body["name"])
         if "retired" in body:
