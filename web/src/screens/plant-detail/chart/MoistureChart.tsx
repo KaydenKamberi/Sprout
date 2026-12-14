@@ -22,6 +22,7 @@ import {
   GAP_LABEL_TEXT,
   hiddenTable,
   ownerTicks,
+  usablePoints,
   wateringMarkers,
 } from "./chartData";
 import "./MoistureChart.css";
@@ -119,11 +120,19 @@ export default function MoistureChart({ plantId, moistureThreshold }: { plantId:
 
   const ticks = ownerTicks(readings, timezone ?? "UTC");
   const tickMap = new Map(ticks.map((tick) => [tick.tMs, tick.label]));
-  const markers = wateringMarkers(eventsQuery.data?.events ?? []);
+  // Markers are clamped to the drawn window (the readings' span), so an
+  // event older than the earliest reading never lands off the chart.
+  const drawn = usablePoints(readings);
+  const markers = wateringMarkers(
+    eventsQuery.data?.events ?? [],
+    drawn[0]?.tMs,
+    drawn[drawn.length - 1]?.tMs,
+  );
   const gapLabels = buildGapLabels(gaps);
 
   return (
     <figure className="moisture-chart">
+      <figcaption className="chart-sr-caption">14-day soil moisture chart</figcaption>
       <div className="moisture-chart-plot">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>

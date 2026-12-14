@@ -112,9 +112,10 @@ Positioning is Recharts' job; only the look lives here. */
   font-size: 12px;
 }
 
-/* Hidden table for screen readers (13.3): visually removed, fully readable
-by assistive tech. */
-.chart-sr-table {
+/* Hidden table for screen readers (13.3), and the figure's caption: both
+visually removed, fully readable by assistive tech. */
+.chart-sr-table,
+.chart-sr-caption {
   position: absolute;
   width: 1px;
   height: 1px;

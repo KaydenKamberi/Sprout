@@ -94,6 +94,17 @@ describe("wateringMarkers", () => {
     const markers = wateringMarkers([event(0, "unchecked")]);
     expect(markers[0].style).toBe("unchecked");
   });
+
+  it("drops events outside the drawn window, keeps the rest", () => {
+    const markers = wateringMarkers(
+      [event(0, "ok"), event(HOUR, "failed"), event(5 * HOUR, "ok")],
+      HOUR,
+      4 * HOUR,
+    );
+    expect(markers.map((m) => m.tMs)).toEqual([HOUR]);
+    // Without a window nothing is dropped.
+    expect(wateringMarkers([event(0, "ok")]).length).toBe(1);
+  });
 });
 
 // 5. Ticks: every 2 days in the owner's zone, across the November DST change

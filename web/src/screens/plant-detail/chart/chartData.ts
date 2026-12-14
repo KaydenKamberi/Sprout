@@ -191,15 +191,23 @@ export function chartRows(readings: PlantReading[], gaps: ReadingGap[]): ChartRo
 }
 
 // One marker per watering, ordered in time (13.3: ok drawn differently from
-// failed/refused; unchecked gets its own placeholder style, C3 Q2).
-export function wateringMarkers(events: WateringEvent[]): WateringMarker[] {
-  return events
+// failed/refused; unchecked gets its own placeholder style, C3 Q2). When a
+// window is given, events outside it are dropped so no marker is drawn off
+// the chart.
+export function wateringMarkers(
+  events: WateringEvent[],
+  windowStartMs?: number,
+  windowEndMs?: number,
+): WateringMarker[] {
+  const markers = events
     .filter((e) => !Number.isNaN(Date.parse(e.t)))
     .map((e) => ({
       tMs: Date.parse(e.t),
       style: e.delivery === "ok" ? ("ok" as const) : e.delivery === "unchecked" ? ("unchecked" as const) : ("problem" as const),
     }))
     .sort((a, b) => a.tMs - b.tMs);
+  if (windowStartMs === undefined || windowEndMs === undefined) return markers;
+  return markers.filter((m) => m.tMs >= windowStartMs && m.tMs <= windowEndMs);
 }
 
 // A tick every 2 days across the chart, at local midnights in the owner's
