@@ -20,7 +20,7 @@ These are placeholders decided for B16. The B16 pull request lists them.
 | Backup clone | `/var/lib/sprout/backups` (a local clone of the backup repository; `BACKUP_DIR` setting, this is its default) |
 | Backup repository | `KaydenKamberi/sprout-backups`, private, pushed through a deploy key made on the server (step 9). `BACKUP_REMOTE=git@github-backups:KaydenKamberi/sprout-backups.git` |
 | MySQL container | `sprout-mysql` (`MYSQL_CONTAINER` setting, this is its default) |
-| Hostname | Still open (Q19). Placeholder: `sprout.<domain>` |
+| Hostname | The Tailscale Funnel address, `https://<machine>.<tailnet>.ts.net` (Q19). Still open until step 8 records it |
 | uv | Installed for all users at `/usr/local/bin/uv` (the systemd unit runs it from there) |
 
 **The `sprout` user must be in the `docker` group,** so the backup job can run `docker exec sprout-mysql mysqldump ...`. Note that the docker group is effectively root on the machine; keep it to the `sprout` user and admins.
@@ -109,6 +109,16 @@ Variable names only (spec 5.2). The values are never written here.
 
 - The unit file is `server/deploy/sprout-api.service`; the install commands are at its top.
 - Check by hand (B16 section 6): `sprout-api` restarts after being stopped; MySQL listens on 127.0.0.1 only.
+- **Let `sprout` restart the API, and nothing else.** `deploy.sh` (step 10) ends with `sudo systemctl restart sprout-api`, so `sprout` may run exactly that one command as root without a password, and no other sudo command (Kayden, 14 Dec). Set it up once:
+  1. Create the rule file with `visudo`, which refuses to save a broken rule: `sudo visudo -f /etc/sudoers.d/sprout-api`
+  2. Put in exactly this one line, save and close:
+
+     ```
+     sprout ALL=(root) NOPASSWD: /usr/bin/systemctl restart sprout-api
+     ```
+
+  3. Check it: `sudo -u sprout sudo -n -l` should list only that command, and `sudo -u sprout sudo -n systemctl restart sprout-api` should restart the API without asking for a password.
+  - Never give `sprout` any other sudo rights: it runs the internet-facing app.
 
 **What was done:** ______
 
@@ -125,6 +135,8 @@ Install Tailscale, sign in to Kayden's Tailscale account, enable Funnel, point F
 > Run the first backup by hand and check it arrives off the server.
 
 **Status:** not done yet
+
+**In short** (Kayden, 14 Dec): create the private repository `KaydenKamberi/sprout-backups`; make an SSH key for the `sprout` user; add its public half to that repository as a deploy key with write access (it reaches that repository only); set `BACKUP_REMOTE` in `/etc/sprout/sprout.env` to the repository's SSH address. The numbered steps below do exactly this. The address is written `git@github-backups:KaydenKamberi/sprout-backups.git`: the repository's SSH address `git@github.com:KaydenKamberi/sprout-backups.git` with `github.com` replaced by the host name from item 4, so git uses the deploy key.
 
 **The deploy key.** It is made on the server; GitHub never hands one out. Only the public half (`.pub`) is pasted into GitHub. The private half never leaves the server: never paste it into a chat, this repo or `sprout.env`. If the server is lost, delete the old key under the repo's Deploy keys and make a new one on the new machine.
 
@@ -180,15 +192,6 @@ Install Tailscale, sign in to Kayden's Tailscale account, enable Funnel, point F
 **Status:** not done yet
 
 - Run as `sprout`: `sudo -u sprout /opt/sprout/server/deploy/deploy.sh`.
-- Its last step runs `sudo systemctl restart sprout-api`, so `sprout` may run exactly that one command as root, and nothing else (decided in the B16 pull request, question 4). Set it up once:
-  1. Open a new rule file with `visudo`, which refuses to save a broken rule: `sudo visudo -f /etc/sudoers.d/sprout-deploy`
-  2. Put in this one line, save and close:
-
-     ```
-     sprout ALL=(root) NOPASSWD: /usr/bin/systemctl restart sprout-api
-     ```
-
-  3. Check it: `sudo -u sprout sudo -n -l` should list only that command, and `sudo -u sprout sudo -n systemctl restart sprout-api` should restart the API without asking for a password.
-- Never give `sprout` any other sudo rights: it runs the internet-facing app.
+- Its last step runs `sudo systemctl restart sprout-api`, which works through the sudo rule set up in step 7 (`/etc/sudoers.d/sprout-api`).
 
 **What was done:** ______
