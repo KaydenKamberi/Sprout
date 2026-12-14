@@ -352,6 +352,7 @@ def test_five_failed_claims_pass_and_the_sixth_is_429(db_session, client):
 
 def test_successful_claims_do_not_count_toward_the_limit(db_session, client):
     make_account(db_session)
+    make_device(db_session, code="BASIL-AB12")
     assert client.post("/api/devices/claim", json={"code": "BASIL-AB12"}).status_code == 200
     make_device(db_session, code="MINT-CD34")
     fail_count = 4
