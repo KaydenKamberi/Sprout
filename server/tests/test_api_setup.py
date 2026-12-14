@@ -256,7 +256,6 @@ def fail_five_claims(client) -> None:
         "BASIL__AB12",  # underscores instead of the hyphen
     ],
 )
-@pytest.mark.skip(reason="diag: skip all")
 def test_a_typed_claim_code_is_normalized_before_hashing(db_session, client, typed):
     account = make_account(db_session)
     device = make_device(db_session, code="BASIL-AB12")
@@ -271,7 +270,6 @@ def test_a_typed_claim_code_is_normalized_before_hashing(db_session, client, typ
     assert stored.claim_code_hash is None  # the code is burned (8.5 step 4)
 
 
-@pytest.mark.skip(reason="diag: skip all")
 def test_look_alike_characters_are_not_substituted(db_session, client):
     make_account(db_session)
     make_device(db_session, code="BASIL-AB10")  # hash of the digit 0
@@ -282,7 +280,6 @@ def test_look_alike_characters_are_not_substituted(db_session, client):
     assert response.json() == CLAIM_NOT_FOUND_404
 
 
-@pytest.mark.skip(reason="diag: skip all")
 def test_a_body_without_a_string_code_is_422(db_session, client):
     make_account(db_session)
     make_device(db_session, code="BASIL-AB12")
@@ -296,7 +293,7 @@ def test_a_body_without_a_string_code_is_422(db_session, client):
 # --- Claim success and errors (8.5 step 4, R-20) ---
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_stake_from_b17_create_device_is_claimed_by_its_printed_code(db_session, client):
     make_account(db_session)
     device, _key, claim_code = create_device(db_session)
@@ -312,7 +309,7 @@ def test_a_stake_from_b17_create_device_is_claimed_by_its_printed_code(db_sessio
     assert client.post("/api/devices/claim", json={"code": claim_code}).status_code == 404
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_an_unknown_code_and_a_used_code_get_the_same_404_body(db_session, client):
     make_account(db_session)
     make_device(db_session, code="BASIL-AB12")
@@ -326,7 +323,7 @@ def test_an_unknown_code_and_a_used_code_get_the_same_404_body(db_session, clien
     assert again.json() == unknown.json() == CLAIM_NOT_FOUND_404
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_the_claim_reply_is_the_get_api_devices_item_shape(db_session, client):
     make_account(db_session)
     device = make_device(db_session, code="BASIL-AB12", name="Kitchen stake")
@@ -343,7 +340,7 @@ def test_the_claim_reply_is_the_get_api_devices_item_shape(db_session, client):
 # --- Q2: rate limiting failed claims (B8 answer 2) ---
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_five_failed_claims_pass_and_the_sixth_is_429(db_session, client):
     make_account(db_session)
     device = make_device(db_session, code="BASIL-AB12")
@@ -357,7 +354,7 @@ def test_five_failed_claims_pass_and_the_sixth_is_429(db_session, client):
     assert db_session.get(Device, device.id).claim_code_hash is not None  # nothing claimed
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_successful_claims_do_not_count_toward_the_limit(db_session, client):
     make_account(db_session)
     make_device(db_session, code="BASIL-AB12")
@@ -373,7 +370,7 @@ def test_successful_claims_do_not_count_toward_the_limit(db_session, client):
     assert response.status_code == 200
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_malformed_body_is_422_and_is_not_a_failed_claim(db_session, client):
     make_account(db_session)
     make_device(db_session, code="BASIL-AB12")
@@ -385,7 +382,7 @@ def test_a_malformed_body_is_422_and_is_not_a_failed_claim(db_session, client):
     assert client.post("/api/devices/claim", json={"code": "BASIL-AB12"}).status_code == 429
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_the_limit_is_a_sliding_60_second_window(db_session, client, monkeypatch):
     clock = {"now": 1000.0}
     monkeypatch.setattr(setup_module, "time", SimpleNamespace(monotonic=lambda: clock["now"]))
@@ -404,7 +401,7 @@ def test_the_limit_is_a_sliding_60_second_window(db_session, client, monkeypatch
 # --- Q5: calibration at plant setup (B8 answers 4 and 5) ---
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_setup_with_a_valid_pair_logs_a_calibrations_row_with_reason_setup(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -430,7 +427,7 @@ def test_setup_with_a_valid_pair_logs_a_calibrations_row_with_reason_setup(db_se
     assert (row.dry_raw, row.wet_raw) == (2650, 1180)
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_setup_without_calibration_creates_the_plant_and_no_calibrations_row(db_session, client):
     make_account(db_session)
     species = make_species(db_session)
@@ -444,7 +441,7 @@ def test_setup_without_calibration_creates_the_plant_and_no_calibrations_row(db_
     assert count(db_session, Calibration) == 0
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_setup_with_an_invalid_pair_is_422_and_saves_nothing(db_session, client):
     make_account(db_session)
     species = make_species(db_session)
@@ -461,7 +458,7 @@ def test_setup_with_an_invalid_pair_is_422_and_saves_nothing(db_session, client)
 
 
 @pytest.mark.parametrize("pair", [{"dry_raw": 2650}, {"wet_raw": 1180}])
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_half_a_calibration_at_setup_is_invalid_body(db_session, client, pair):
     make_account(db_session)
     species = make_species(db_session)
@@ -477,7 +474,7 @@ def test_half_a_calibration_at_setup_is_invalid_body(db_session, client, pair):
 
 
 @pytest.mark.parametrize("name", ["", "   ", "x" * 101, 42, None])
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_bad_name_is_422_invalid_body(db_session, client, name):
     make_account(db_session)
     species = make_species(db_session)
@@ -489,7 +486,7 @@ def test_a_bad_name_is_422_invalid_body(db_session, client, name):
     assert count(db_session, Plant) == 0
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_name_is_trimmed_and_100_characters_are_accepted(db_session, client):
     make_account(db_session)
     species = make_species(db_session)
@@ -501,7 +498,7 @@ def test_a_name_is_trimmed_and_100_characters_are_accepted(db_session, client):
     assert long_ok.status_code == 201 and len(long_ok.json()["name"]) == 100
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_target_ml_defaults_to_60_when_omitted(db_session, client):
     make_account(db_session)
     species = make_species(db_session)
@@ -513,7 +510,7 @@ def test_target_ml_defaults_to_60_when_omitted(db_session, client):
 
 
 @pytest.mark.parametrize("target_ml", [0, -1, 10000, 9999.91, "60", True, [60]])
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_bad_target_ml_is_422_invalid_body(db_session, client, target_ml):
     make_account(db_session)
     species = make_species(db_session)
@@ -524,7 +521,7 @@ def test_a_bad_target_ml_is_422_invalid_body(db_session, client, target_ml):
     assert response.json() == INVALID_BODY_422
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_target_ml_at_the_limits_is_accepted(db_session, client):
     make_account(db_session)
     species = make_species(db_session)
@@ -537,7 +534,7 @@ def test_target_ml_at_the_limits_is_accepted(db_session, client):
 
 
 @pytest.mark.parametrize("jar", [None, 0, -5, 10.5, "1000", True, [1000]])
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_bad_jar_capacity_is_422_invalid_body(db_session, client, jar):
     make_account(db_session)
     species = make_species(db_session)
@@ -551,7 +548,7 @@ def test_a_bad_jar_capacity_is_422_invalid_body(db_session, client, jar):
     assert response.json() == INVALID_BODY_422
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_jar_capacity_must_be_a_whole_number_above_zero(db_session, client):
     make_account(db_session)
     species = make_species(db_session)
@@ -563,7 +560,7 @@ def test_jar_capacity_must_be_a_whole_number_above_zero(db_session, client):
     assert whole_float.status_code == 201 and whole_float.json()["jar_capacity_ml"] == 10
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_an_unknown_species_is_404(db_session, client):
     make_account(db_session)
     make_species(db_session)
@@ -578,7 +575,7 @@ def test_an_unknown_species_is_404(db_session, client):
 # --- Plant setup: the shared plant object, the species copy, and the attached rows ---
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_setup_returns_201_with_the_get_plant_shape(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -597,7 +594,7 @@ def test_setup_returns_201_with_the_get_plant_shape(db_session, client):
     assert response.json()["device"]["serial"] == device.serial
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_setup_attaches_the_stakes_earlier_rows(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -621,7 +618,7 @@ def test_setup_attaches_the_stakes_earlier_rows(db_session, client):
 # --- PATCH /api/plants/:id: recalibration (Q5, card test 4) ---
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_plant_recalibrates_and_logs_reason_recalibration(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -639,7 +636,7 @@ def test_patch_plant_recalibrates_and_logs_reason_recalibration(db_session, clie
 
 
 @pytest.mark.parametrize("pair", [{"dry_raw": 2700}, {"wet_raw": 1200}])
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_plant_with_half_a_calibration_is_invalid_body(db_session, client, pair):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -654,7 +651,7 @@ def test_patch_plant_with_half_a_calibration_is_invalid_body(db_session, client,
     assert (stored.dry_raw, stored.wet_raw) == (2650, 1180)  # nothing changed
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_plant_with_a_bad_pair_is_calibration_invalid_and_changes_nothing(
     db_session, client
 ):
@@ -672,7 +669,7 @@ def test_patch_plant_with_a_bad_pair_is_calibration_invalid_and_changes_nothing(
     assert count(db_session, Calibration) == 0  # no recalibration row was logged
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_plant_can_change_name_target_and_jar(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -689,7 +686,7 @@ def test_patch_plant_can_change_name_target_and_jar(db_session, client):
     assert body["target_ml"] == 80.0 and body["jar_capacity_ml"] == 1500
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_plant_with_a_bad_value_is_422(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -701,7 +698,7 @@ def test_patch_plant_with_a_bad_value_is_422(db_session, client):
     assert response.json() == INVALID_BODY_422
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_another_accounts_plant_is_404(db_session, client):
     make_account(db_session)
     other = make_account(db_session, email="other@sprout.local")
@@ -717,7 +714,7 @@ def test_patch_another_accounts_plant_is_404(db_session, client):
 # --- Q7, Q8, Q10: assignment, reassignment, unassigning, retiring ---
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_reassignment_moves_the_stake_and_keeps_the_old_plants_calibration(
     db_session, client
 ):
@@ -742,7 +739,7 @@ def test_reassignment_moves_the_stake_and_keeps_the_old_plants_calibration(
     assert db_session.get(Reading, earlier.id).plant_id == plant2.id
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_assigning_a_different_stake_clears_the_calibration_with_reason_reassigned(
     db_session, client
 ):
@@ -769,7 +766,7 @@ def test_assigning_a_different_stake_clears_the_calibration_with_reason_reassign
     )
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_reassigning_a_stake_to_its_current_plant_is_a_no_op(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -786,7 +783,7 @@ def test_reassigning_a_stake_to_its_current_plant_is_a_no_op(db_session, client)
     assert count(db_session, Calibration) == 0
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_unassigning_with_plant_id_null_keeps_the_calibration(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -803,7 +800,7 @@ def test_unassigning_with_plant_id_null_keeps_the_calibration(db_session, client
     assert count(db_session, Calibration) == 0
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_unassigning_a_retired_stake_is_allowed(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -817,7 +814,7 @@ def test_unassigning_a_retired_stake_is_allowed(db_session, client):
     assert db_session.get(Device, stake_a.id).plant_id is None
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_retired_stake_assigned_to_a_different_plant_is_409_device_retired(
     db_session, client
 ):
@@ -837,7 +834,7 @@ def test_a_retired_stake_assigned_to_a_different_plant_is_409_device_retired(
     assert kept.dry_raw is None  # plant2 was untouched
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_retired_stake_reassigned_to_its_current_plant_is_allowed(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -851,7 +848,7 @@ def test_a_retired_stake_reassigned_to_its_current_plant_is_allowed(db_session, 
     assert db_session.get(Device, stake_a.id).plant_id == plant1.id
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_post_plants_with_a_retired_stake_is_409_device_retired(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -867,7 +864,7 @@ def test_post_plants_with_a_retired_stake_is_409_device_retired(db_session, clie
     assert count(db_session, Plant) == 0
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_retiring_is_a_pause_that_touches_nothing_else(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -894,7 +891,7 @@ def test_retiring_is_a_pause_that_touches_nothing_else(db_session, client):
     assert db_session.get(Device, stake_a.id).retired_at is None
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_retiring_an_already_retired_stake_keeps_the_original_timestamp(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -908,7 +905,7 @@ def test_retiring_an_already_retired_stake_keeps_the_original_timestamp(db_sessi
     assert db_session.get(Device, stake_a.id).retired_at == original
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_device_can_rename(db_session, client):
     account = make_account(db_session)
     device = make_device(db_session, account, name="Kitchen stake")
@@ -919,7 +916,7 @@ def test_patch_device_can_rename(db_session, client):
     assert response.json()["name"] == "Balcony stake"
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_bad_device_patch_value_is_422(db_session, client):
     account = make_account(db_session)
     device = make_device(db_session, account)
@@ -933,7 +930,7 @@ def test_a_bad_device_patch_value_is_422(db_session, client):
 # --- Q9: ownership and missing resources (B8 answer 8) ---
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_post_plants_with_another_accounts_or_an_unclaimed_stake_is_404(db_session, client):
     make_account(db_session)
     other = make_account(db_session, email="other@sprout.local")
@@ -951,7 +948,7 @@ def test_post_plants_with_another_accounts_or_an_unclaimed_stake_is_404(db_sessi
     assert count(db_session, Plant) == 0
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_device_with_another_accounts_plant_is_404(db_session, client):
     make_account(db_session)
     other = make_account(db_session, email="other@sprout.local")
@@ -967,7 +964,7 @@ def test_patch_device_with_another_accounts_plant_is_404(db_session, client):
     assert db_session.get(Device, mine.id).plant_id is None  # nothing was assigned
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_device_with_another_accounts_stake_is_404(db_session, client):
     make_account(db_session)
     other = make_account(db_session, email="other@sprout.local")
@@ -979,7 +976,7 @@ def test_patch_device_with_another_accounts_stake_is_404(db_session, client):
     assert response.json() == DEVICE_NOT_FOUND_404
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_patch_an_unknown_stake_or_plant_is_404(db_session, client):
     make_account(db_session)
 
@@ -990,7 +987,7 @@ def test_patch_an_unknown_stake_or_plant_is_404(db_session, client):
 # --- Q11: sensor_replaced (B8 answer 9, card test 5) ---
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_sensor_replaced_clears_the_calibration_and_logs_both_null(db_session, client):
     account = make_account(db_session)
     species = make_species(db_session)
@@ -1012,7 +1009,7 @@ def test_sensor_replaced_clears_the_calibration_and_logs_both_null(db_session, c
     )
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_sensor_replaced_on_a_stake_with_no_plant_is_a_no_op(db_session, client):
     account = make_account(db_session)
     stake_a = make_device(db_session, account)
@@ -1035,7 +1032,7 @@ def test_sensor_replaced_on_a_stake_with_no_plant_is_a_no_op(db_session, client)
         ("patch", "/api/devices/1"),
     ],
 )
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_write_without_the_json_content_type_is_415(db_session, client, method, path):
     make_account(db_session)
 
@@ -1047,7 +1044,7 @@ def test_a_write_without_the_json_content_type_is_415(db_session, client, method
     assert response.json() == UNSUPPORTED_MEDIA_TYPE_415
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_write_with_no_content_type_at_all_is_415(db_session, client):
     make_account(db_session)
 
@@ -1057,7 +1054,7 @@ def test_a_write_with_no_content_type_at_all_is_415(db_session, client):
     assert response.json() == UNSUPPORTED_MEDIA_TYPE_415
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_bad_json_with_the_right_content_type_is_422_invalid_body(db_session, client):
     make_account(db_session)
 
@@ -1069,7 +1066,7 @@ def test_bad_json_with_the_right_content_type_is_422_invalid_body(db_session, cl
     assert response.json() == INVALID_BODY_422
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_non_object_json_body_is_422_invalid_body(db_session, client):
     make_account(db_session)
 
@@ -1082,7 +1079,7 @@ def test_a_non_object_json_body_is_422_invalid_body(db_session, client):
 # --- Card test 9: one transaction ---
 
 
-@pytest.mark.skip(reason="diag: skip all")
+@pytest.mark.skip(reason="diag bisect")
 def test_a_failure_inside_setup_leaves_nothing_behind(db_session, client, monkeypatch):
     account = make_account(db_session)
     species = make_species(db_session)
