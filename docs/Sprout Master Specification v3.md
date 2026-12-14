@@ -43,7 +43,7 @@ All 33 merge decisions are below with what was chosen and where it is built. All
 
 | ID | Decision | What was chosen (section) | Status |
 | --- | --- | --- | --- |
-| DEC-01 | Where the live server runs | An Oracle Cloud Always Free Arm virtual machine (Ubuntu, arm64), reached over HTTPS through a Cloudflare Tunnel (5). Replaced the Raspberry Pi on 9 Nov, when Pi prices made it too expensive (R-21) | A chosen (v2) |
+| DEC-01 | Where the live server runs | An Oracle Cloud Always Free Arm virtual machine (Ubuntu, arm64), reached over HTTPS through Tailscale Funnel (5). Replaced the Raspberry Pi on 9 Nov, when Pi prices made it too expensive (R-21). Tunnel changed from Cloudflare to Tailscale Funnel on 9 Dec (R-22) | A chosen (v2) |
 | DEC-02 | Server language and framework | Python 3.12+ with FastAPI, SQLAlchemy 2, Pydantic v2, argon2-cffi, numpy and APScheduler, one language for API and model (10.9) | B chosen (Eli) |
 | DEC-03 | Dashboard framework | React 18, Vite, TypeScript, React Router, TanStack Query and Recharts; styles in CSS files, no inline styles, no emojis (13) | B chosen (Eli) |
 | DEC-04 | Firmware toolchain | PlatformIO with the Arduino-ESP32 core; logic that doesn't touch hardware is unit-tested on a laptop (7.9) | B chosen (Eli) |
@@ -134,6 +134,7 @@ Every problem below is resolved in this document. V and E items were contradicti
 | R-19 | calibrations required dry\_raw and wet\_raw, but clearing a calibration (sensor replaced, reassigned) has no numbers to log (Megan, 6 Nov) | Both columns nullable; a row with both NULL means "cleared" (9.2, 10.10) |
 | R-20 | Retire was undefined: a retired stake got 401, never received new settings and kept watering on its old calibration, and could never be claimed again. A used claim code returned 409 although its hash is gone (Megan, 6 Nov) | Retire is a reversible pause: the stake still syncs but gets null calibration and "attention", so it will not water; un-retiring restores it. Unknown and used codes both return 404 (8.4, 8.5.1, 9.2, 10.1–10.4, 11.2, 13) |
 | R-21 | Raspberry Pi prices rose sharply in 2026 (memory shortage), making the planned home server too expensive | Live server moved to an Oracle Cloud Always Free Arm machine, sized to stay above Oracle's idle line (DEC-01, 5.1, 15, 9 Nov) |
+| R-22 | A named Cloudflare Tunnel needs a bought domain (about $10 a year) and a domain/DNS setup wait, and B16 was already late | Tailscale Funnel gives a fixed free https://\<machine>.\<tailnet>.ts.net address with no domain and no inbound web ports (DEC-01, 5, 15, 9 Dec) |
 
 ## 2. At a glance
 
@@ -430,7 +431,7 @@ The chart is drawn from the milestone table below; change a date there and in th
 
 ## 5. System architecture and hosting
 
-The stake only makes outbound HTTPS calls. Everything else runs on one Oracle Cloud Always Free virtual machine, reached through a Cloudflare Tunnel: a free outbound connection that gives the server a public HTTPS address without opening any inbound web ports (DEC-01, DEC-02).
+The stake only makes outbound HTTPS calls. Everything else runs on one Oracle Cloud Always Free virtual machine, reached through Tailscale Funnel: a free outbound connection that gives the server a public HTTPS address without opening any inbound web ports (DEC-01, DEC-02).
 
 &#91;embedded content: system architecture · stake, Oracle Cloud server, dashboard, outside services\]
 
@@ -449,7 +450,7 @@ Read this with sections 7 (firmware), 8 (the contract) and 10 (server rules). Th
 | Live API | Oracle VM | One FastAPI app run by uvicorn with exactly one worker, as a systemd service named sprout-api that restarts on crash. Listens on 127.0.0.1:8000 |
 | Dashboard | Oracle VM | The built React files (web/dist) served by the same FastAPI app. Any path that is not /api/... returns index.html so React Router works |
 | Live database | Oracle VM | MySQL 8.4 LTS, listening on 127.0.0.1 only. Installed from the official mysql:8.4 Docker image (decided 5 Nov, Q28), which supports the server's arm64 chip, with a named volume, restart policy "unless-stopped" and innodb\_buffer\_pool\_size = 1G (5.1, idle rule). Every laptop runs the same image for development. |
-| HTTPS | Cloudflare Tunnel | cloudflared runs as a systemd service and forwards https://\<hostname> to 127.0.0.1:8000. The hostname is Q19 |
+| HTTPS | Tailscale Funnel | tailscaled runs as a systemd service; Funnel serves https://\<machine>.\<tailnet>.ts.net on port 443 and forwards to 127.0.0.1:8000. The address is Q19 |
 | Scheduled jobs | Inside the API process | APScheduler (10.5). One worker means each job runs exactly once |
 | Backups | Oracle VM, copied off it | Nightly database dump plus photos, pushed to a private GitHub repository (placeholder, 15.2) |
 | Development | Backend lead's own machine | Local MySQL 8.4 plus the simulator. The stake never posts here |
@@ -468,7 +469,7 @@ Read this with sections 7 (firmware), 8 (the contract) and 10 (server rules). Th
 
 ### 5.3 Hostname (Open Q19)
 
-A named Cloudflare Tunnel needs a domain added to a free Cloudflare account. A free "quick tunnel" address changes on every restart, and the stake's server URL is written into its flash, so a quick tunnel will not do. Placeholder: buy a cheap domain (about $10 a year) and use a subdomain such as sprout.\<domain>. Record it before B17 (provisioning), week of 16 Nov.
+The address is the server's Tailscale Funnel name, https://\<machine>.\<tailnet>.ts.net (the machine's name, then the name of the Tailscale network, or tailnet), known once step 8 of 15.4 is done (B16). Tailscale runs on its free Personal plan, in a Tailscale account in Kayden's name. Funnel works only on the tailnet's own ts.net name and only on ports 443, 8443 and 10000; its TLS certificates are automatic. The address stays fixed unless the machine is renamed, so never rename the machine after a stake is provisioned: the stake's server URL is written into its flash, and a new address means re-provisioning the stake over USB. No domain is bought. Record the address in Q19 before provisioning a real stake (B17, A9a).
 
 ## 6. Hardware
 
@@ -1925,7 +1926,7 @@ Two facts make almost every failure survivable: the stake buffers, so an outage 
 | What fails | Cost | Recovery |
 | --- | --- | --- |
 | The API crashes | Minutes, nothing lost | systemd restarts sprout-api automatically |
-| The tunnel drops | Minutes, nothing lost | cloudflared reconnects; restart its service if not |
+| The tunnel drops | Minutes, nothing lost | tailscaled reconnects; restart its service if not |
 | Oracle has an outage | Hours, nothing lost | The stake buffers and catches up at a later sync; the dashboard is dark meanwhile |
 | MySQL stops | Hours, nothing lost | The server can't store, so it doesn't send 200, so the stake keeps its readings. Restart MySQL |
 | Oracle reclaims or deletes the free machine, with backups | Half a day, nothing lost | Create a new machine (15.4), restore the latest dump and photos |
@@ -1958,7 +1959,7 @@ The realistic threats are us and the provider. A nightly dump stored off the ser
 5. Run the Alembic migrations, then load the ten species from Design's CSV.
 6. Build the dashboard (web/dist).
 7. Install the systemd service sprout-api (uvicorn, one worker, restart always).
-8. Install cloudflared, create a named tunnel for the hostname (Q19), and install it as a service.
+8. Install Tailscale, sign in to Kayden's Tailscale account, enable Funnel for the machine, point Funnel on port 443 at 127.0.0.1:8000, and make sure it comes back after a reboot. Record the address (Q19).
 9. Run the first backup by hand and check it arrives off the server.
 10. deploy.sh, for every later change: git pull, migrations, dashboard build, restart sprout-api.
 
@@ -2039,7 +2040,7 @@ Every number a builder needs, with its status. **Decided** means the team chose 
 | --- | --- | --- |
 | Ten species as a cited CSV (9.3) | Design (D1) | 9 Nov |
 | Visual system and screens | Design (D3, D4) | 9 and 16 Nov |
-| Hostname | Kayden (Q19) | 30 Nov |
+| Hostname | Kayden (Q19) | 7 Dec (B16) |
 | Oracle account (a parent's name and card, Kayden as admin) and server created | Kayden (Q29) | 16 Nov |
 | Network names and passwords (hotspot, home WiFi) | Kayden | 9 Nov |
 | Enclosure drawing and outside-facing parts | Design (D6, Q27) | 16 Nov |
@@ -2072,6 +2073,7 @@ Every number a builder needs, with its status. **Decided** means the team chose 
 | Over-the-air updates | Out of scope; the USB-C port covers updates |
 | Database backup | Nightly, copied off the server |
 | Hostinger database, Replit | Not used |
+| Public address | Tailscale Funnel on a free plan, no bought domain (9 Dec) |
 | Control plant | Hand-watered twin beside the live plant, travelling with it over breaks |
 | Plant over breaks | Goes home with Kayden; the stake syncs on his home WiFi (29 Oct, closes Q24) |
 
@@ -2083,7 +2085,7 @@ v2's numbers are kept and never reused. A question that closes keeps its number 
 
 | # | Question | Owner | Needed by (week of) | Placeholder or next step |
 | --- | --- | --- | --- | --- |
-| Q19 | What hostname does the server use? | Kayden | 30 Nov (B16) | Buy a cheap domain; use sprout.\<domain> (5.3) |
+| Q19 | What hostname does the server use? | Kayden | 7 Dec (B16) | The server's Tailscale Funnel address, https://\<machine>.\<tailnet>.ts.net (5.3) |
 | Q3 | Is the backup running and restorable? | Backend | Fri 11 Dec | A gate, not a question: prove it with G32 |
 
 **Decide before building the affected part**
@@ -2127,6 +2129,7 @@ v2's numbers are kept and never reused. A question that closes keeps its number 
 | The model never beats the default | Medium | Report it honestly and keep the safe default; a negative result is still a result |
 | The plant dies mid-project | Medium | G20 before any plant, a control plant, a spare pot |
 | Home internet is out over a break | Low | The stake buffers 60 days and keeps watering |
+| Tailscale changes or ends free Funnel | Low | Switch to a Cloudflare Tunnel with a bought domain (the old plan); the stake must be re-provisioned with the new address |
 
 ### 17.4 How close is this to "an AI invents less than 10%"?
 

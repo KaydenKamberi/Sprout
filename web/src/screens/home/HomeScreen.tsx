@@ -1,3 +1,4 @@
+import "./HomeScreen.css";
 import { Link } from "react-router";
 import { errorMessage } from "../../api/client";
 import { usePlants } from "../../api/hooks";

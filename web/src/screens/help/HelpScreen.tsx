@@ -1,3 +1,4 @@
+import "./HelpScreen.css";
 export default function HelpScreen() {
   return (
     <section className="screen">

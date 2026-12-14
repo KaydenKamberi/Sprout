@@ -21,12 +21,12 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: true,
-    allowedHosts: true,
+    allowedHosts: [".replit.dev", ".repl.co"],
     proxy: apiProxy,
   },
   preview: {
     host: true,
-    allowedHosts: true,
+    allowedHosts: [".replit.dev", ".repl.co"],
     proxy: apiProxy,
   },
   test: {

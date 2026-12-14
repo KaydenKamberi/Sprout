@@ -1,3 +1,4 @@
+import "./AddDeviceScreen.css";
 export default function AddDeviceScreen() {
   return (
     <section className="screen">

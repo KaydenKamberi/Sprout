@@ -1,3 +1,4 @@
+import "./PlantDetailScreen.css";
 import { useParams } from "react-router";
 import { errorMessage } from "../../api/client";
 import { usePlant, usePlantAlerts } from "../../api/hooks";
