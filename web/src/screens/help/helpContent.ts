@@ -35,7 +35,7 @@ export const alertHelp: AlertHelp[] = [
     meaning:
       "The float switch in the jar has read low twice in a row, or the app's estimate says 80% of the jar has been pumped out.",
     whatToDo:
-      "Refill the jar with water, then press Refill on the plant's page (see the refill routine below).",
+      "Refill the jar with water, then press Refill on the plant's page (see \"The refill routine\" tab on this page).",
     clearsWhen:
       "You press Refill and the next reading shows the float switch is back in the water.",
   },
