@@ -1,3 +1,4 @@
+import "./HistoryScreen.css";
 export default function HistoryScreen() {
   return (
     <section className="screen">

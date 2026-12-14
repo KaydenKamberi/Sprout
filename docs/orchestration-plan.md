@@ -160,7 +160,7 @@ You can always see your screens while you code and after you merge. The only thi
 | Place | What it is | Analogy |
 | --- | --- | --- |
 | **Mock data** | A file of frozen fake numbers inside the dashboard code. Buttons do nothing real | Reading the script around a table |
-| **Practice server** | A second copy of the server on the same Oracle machine, with its own database of simulated plants and a private address such as `test.sprout.<domain>`. No stake talks to it | Dress rehearsal on the real stage, no audience |
+| **Practice server** | A second copy of the server on the same Oracle machine, with its own database of simulated plants and its own private address (not chosen yet; the public Funnel address is the live server's). No stake talks to it | Dress rehearsal on the real stage, no audience |
 | **Live server** | The public website and the real stake and plant | Opening night |
 
 ### What each can check
@@ -292,7 +292,7 @@ An agent can ignore a rule that's only a request. Wherever possible, a robot or 
 
 ## 10. Tools and outside services
 
-Almost everything is free. The only new cost is a domain name, about $10 a year.
+Almost everything is free, and no domain name is bought: Tailscale Funnel gives the server a free address (9 Dec).
 
 ### 10.1 Outside services
 
@@ -300,8 +300,7 @@ Almost everything is free. The only new cost is a domain name, about $10 a year.
 | --- | --- | --- |
 | GitHub | Code, PRs, Issues, Actions (the test robot), nightly backups in a second private repo | Everyone; Kayden owns it |
 | Oracle Cloud (Always Free) | The machine that runs the live server, database, website and practice server | Eli |
-| Cloudflare Tunnel (free) | Gives the server a secure public address without opening it to the internet | Eli |
-| A domain name (~$10/year) | The website's address, such as `sprout.<domain>`. Not bought yet (Q19) | Eli |
+| Tailscale Funnel (free) | Gives the server a secure public address, `https://<machine>.<tailnet>.ts.net`, without opening any web ports on it (Q19) | Kayden |
 | Perenual | Plant names, photos, toxicity and care text for the species | Megan (B7) |
 | Google AI Studio, Gemini Flash (free tier) | Looks at leaf photos for the optional diagnosis | Kayden (B14) |
 | Time servers (`pool.ntp.org`, `time.google.com`) | The stake sets its clock from these at every sync | Kayden |

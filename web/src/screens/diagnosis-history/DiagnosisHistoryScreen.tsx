@@ -1,3 +1,4 @@
+import "./DiagnosisHistoryScreen.css";
 export default function DiagnosisHistoryScreen() {
   return (
     <section className="screen">
