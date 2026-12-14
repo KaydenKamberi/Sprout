@@ -15,7 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from app.api import setup as setup_module
+from app.api import setup as setup_api
 from app.api.setup import claim_rate_limiter
 from app.main import app
 from app.models import (
@@ -89,7 +89,12 @@ def next_serial() -> str:
 
 
 def fresh(db_session) -> None:
-    """Drop cached rows: the endpoints run in their own session and commit."""
+    """Drop cached rows: the endpoints run in their own session and commit.
+
+    Ending the transaction matters too: MySQL's REPEATABLE READ would otherwise keep
+    showing this session the snapshot from its first read.
+    """
+    db_session.commit()
     db_session.expire_all()
 
 
@@ -140,23 +145,22 @@ def make_species(db_session, common_name="Basil") -> Species:
 
 
 def make_plant(db_session, account: Account, species: Species, **over) -> Plant:
-    plant = Plant(
-        account_id=account.id,
-        species_id=species.id,
-        name="Basil",
-        moisture_threshold=Decimal("30.0"),
-        jar_capacity_ml=1000,
+    fields = {
+        "name": "Basil",
+        "moisture_threshold": Decimal("30.0"),
+        "jar_capacity_ml": 1000,
         **over,
-    )
+    }
+    plant = Plant(account_id=account.id, species_id=species.id, **fields)
     db_session.add(plant)
     db_session.commit()
     return plant
 
 
 def make_device(db_session, account=None, plant=None, code=None, retired=False, **over) -> Device:
+    over.setdefault("key_hash", "x")
     device = Device(
         serial=next_serial(),
-        key_hash="x",
         claim_code_hash=claim_code_hash(code) if code else None,
         account_id=account.id if account else None,
         plant_id=plant.id if plant else None,
@@ -378,7 +382,7 @@ def test_a_malformed_body_is_422_and_is_not_a_failed_claim(db_session, client):
 
 def test_the_limit_is_a_sliding_60_second_window(db_session, client, monkeypatch):
     clock = {"now": 1000.0}
-    monkeypatch.setattr(setup_module, "time", SimpleNamespace(monotonic=lambda: clock["now"]))
+    monkeypatch.setattr(setup_api, "time", SimpleNamespace(monotonic=lambda: clock["now"]))
     make_account(db_session)
     device = make_device(db_session, code="BASIL-AB12")
 
@@ -909,11 +913,11 @@ def test_post_plants_with_another_accounts_or_an_unclaimed_stake_is_404(db_sessi
 
 
 def test_patch_device_with_another_accounts_plant_is_404(db_session, client):
-    make_account(db_session)
+    account = make_account(db_session)
     other = make_account(db_session, email="other@sprout.local")
     species = make_species(db_session)
     others_plant = make_plant(db_session, other, species)
-    mine = make_device(db_session)
+    mine = make_device(db_session, account)
 
     response = client.patch(f"/api/devices/{mine.id}", json={"plant_id": others_plant.id})
 
@@ -1035,13 +1039,13 @@ def test_a_failure_inside_setup_leaves_nothing_behind(db_session, client, monkey
     species = make_species(db_session)
     device = make_device(db_session, account)
     reading = make_reading(db_session, device)
-    real_assign_device = setup_module.assign_device
+    real_assign_device = setup_api.assign_device
 
     def failing_assign_device(session, device, plant, new_numbers=None):
         real_assign_device(session, device, plant, new_numbers)  # attach and calibrate
         raise RuntimeError("fail on purpose after the writes")
 
-    monkeypatch.setattr(setup_module, "assign_device", failing_assign_device)
+    monkeypatch.setattr(setup_api, "assign_device", failing_assign_device)
 
     response = client.post(
         "/api/plants",
