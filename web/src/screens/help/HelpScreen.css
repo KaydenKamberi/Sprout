@@ -2,22 +2,25 @@
    screen-specific and use the theme variables, so light and dark mode
    both work. No inline styles (spec 10.9). */
 
-/* The tab bar across the top (help-centre style): one row of section tabs,
-   the active one picked out in the accent colour. Only the selected
-   section's panel shows below it. */
+.help-screen {
+  position: relative;
+}
+
+/* The tab bar across the top (help-centre style): one row of pill buttons,
+   matching the pill-shaped Log in / Sign up buttons in the header. The
+   active pill is filled with the accent colour. Only the selected section's
+   panel shows below it. */
 .help-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 6px;
-  border-bottom: 1px solid var(--edge);
+  gap: 8px;
 }
 
 .help-tab {
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 10px 14px;
+  background: var(--sidebar);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  padding: 10px 16px;
   min-height: 44px; /* 13.3: touch targets */
   color: var(--muted);
   font: 600 14px "Inter", sans-serif;
@@ -25,12 +28,19 @@
 }
 
 .help-tab:hover {
-  color: var(--text);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .help-tab--active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .help-tab--active {
+  color: #14261b;
+  font-weight: 600;
 }
 
 .help-search {
@@ -76,13 +86,39 @@
   font-weight: 600;
 }
 
+.help-notes,
+.help-facts {
+  list-style: none;
+}
+
 .help-notes {
   margin: 14px 0 0;
-  padding-left: 20px;
+  padding: 0;
   color: var(--muted);
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Leaf bullets instead of plain dots: a small tilted leaf shape, echoing
+   the vine in the sidebar. */
+.help-notes li,
+.help-facts li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.help-notes li::before,
+.help-facts li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.45em;
+  width: 9px;
+  height: 9px;
+  background: var(--leaf2);
+  border-radius: 0 100% 0 100%;
+  transform: rotate(45deg);
 }
 
 .help-steps {
@@ -95,7 +131,8 @@
 
 .help-facts {
   margin: 14px 0 0;
-  padding-left: 20px;
+  padding: 0;
+  color: var(--muted);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -115,4 +152,48 @@
 .help-question dd {
   margin: 4px 0 0 0;
   color: var(--muted);
+}
+
+/* Section headings get a small leaf, the same blade shape as the sidebar
+   vine's leaves. */
+.help-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.help-leaf {
+  width: 20px;
+  height: 13px;
+  fill: var(--leaf2);
+  flex: none;
+}
+
+/* A soft vine in the corner, purely decorative: same accent colour at very
+   low opacity, so it sits quietly in both light and dark mode. */
+.help-watermark {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  width: 200px;
+  height: 240px;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.help-watermark-stem {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.help-watermark-leaf {
+  fill: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .help-watermark {
+    display: none;
+  }
 }

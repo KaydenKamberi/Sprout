@@ -31,6 +31,44 @@ function alertSearchEmpty(query: string): string {
   return `No alerts match "${query.trim()}". Try another word, or clear the box to see all six.`;
 }
 
+// A small leaf for section headings, the same blade shape as the sidebar
+// vine's leaves (Vine.tsx).
+function LeafIcon() {
+  return (
+    <svg className="help-leaf" viewBox="0 -13 35 22" aria-hidden="true">
+      <path d="M0,0 C8,-11 24,-13 35,-2 C24,9 8,9 0,0 Z" />
+    </svg>
+  );
+}
+
+// A soft vine in the bottom-right corner, purely decorative (hidden on
+// phones by CSS).
+function HelpWatermark() {
+  return (
+    <svg className="help-watermark" viewBox="0 0 200 240" aria-hidden="true">
+      <path
+        className="help-watermark-stem"
+        d="M190,0 C150,50 185,110 135,160 C100,196 110,220 70,240"
+      />
+      <path
+        className="help-watermark-leaf"
+        transform="translate(170,45) rotate(-40) scale(1.8)"
+        d="M0,0 C8,-11 24,-13 35,-2 C24,9 8,9 0,0 Z"
+      />
+      <path
+        className="help-watermark-leaf"
+        transform="translate(150,130) rotate(140) scale(1.8)"
+        d="M0,0 C8,-11 24,-13 35,-2 C24,9 8,9 0,0 Z"
+      />
+      <path
+        className="help-watermark-leaf"
+        transform="translate(95,215) rotate(-30) scale(1.6)"
+        d="M0,0 C8,-11 24,-13 35,-2 C24,9 8,9 0,0 Z"
+      />
+    </svg>
+  );
+}
+
 // The tab bar across the top, from helpContent so the labels stay in one
 // place. Only the selected section's panel is shown below it.
 function HelpTabs({
@@ -99,7 +137,8 @@ export default function HelpScreen() {
   );
 
   return (
-    <section className="screen">
+    <section className="screen help-screen">
+      <HelpWatermark />
       <h1>Help</h1>
       <p className="screen-subtitle">
         What the alerts mean, the refill routine, how the sync window works,
@@ -110,7 +149,10 @@ export default function HelpScreen() {
 
       {activeId === "alerts" && (
         <TabPanel section="alerts" labelledBy="help-tab-alerts">
-          <h2>What the alerts mean</h2>
+          <h2 className="help-heading">
+            <LeafIcon />
+            What the alerts mean
+          </h2>
           <p className="help-note">
             An alert appears on the plant's page while the problem is
             happening. Here is what each one means and what to do about it.
@@ -163,7 +205,10 @@ export default function HelpScreen() {
 
       {activeId === "refill" && (
         <TabPanel section="refill" labelledBy="help-tab-refill">
-          <h2>The refill routine</h2>
+          <h2 className="help-heading">
+            <LeafIcon />
+            The refill routine
+          </h2>
           <ol className="help-steps">
             {refillSteps.map((step) => (
               <li key={step}>{step}</li>
@@ -179,7 +224,10 @@ export default function HelpScreen() {
 
       {activeId === "sync" && (
         <TabPanel section="sync" labelledBy="help-tab-sync">
-          <h2>How the sync window works</h2>
+          <h2 className="help-heading">
+            <LeafIcon />
+            How the sync window works
+          </h2>
           <ul className="help-facts">
             {syncFacts.map((fact) => (
               <li key={fact}>{fact}</li>
@@ -190,7 +238,10 @@ export default function HelpScreen() {
 
       {activeId === "questions" && (
         <TabPanel section="questions" labelledBy="help-tab-questions">
-          <h2>Common questions</h2>
+          <h2 className="help-heading">
+            <LeafIcon />
+            Common questions
+          </h2>
           <dl className="help-questions">
             {commonQuestions.map((qa) => (
               <div key={qa.question} className="help-question">
