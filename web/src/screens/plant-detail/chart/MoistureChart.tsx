@@ -26,15 +26,8 @@ import {
   usablePoints,
   wateringMarkers,
 } from "./chartData";
+import type { ChartRow } from "./chartData";
 import "./MoistureChart.css";
-
-// One row of the drawn line (the chartData.ts shape the XAxis reads).
-interface ChartRow {
-  tMs: number;
-  t?: string;
-  moisturePct: number | null;
-  estimated?: boolean;
-}
 
 interface TooltipProps {
   active?: boolean;
