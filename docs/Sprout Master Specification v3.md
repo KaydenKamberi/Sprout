@@ -76,6 +76,10 @@ All 33 merge decisions are below with what was chosen and where it is built. All
 | DEC-31 | Timeline | Real dates worked back from a demo on Fri 14 May 2027; milestones dated, checkpoints by week; plant in Fri 18 Dec and home with Kayden over breaks; break dates checked against the district calendar on 5 Nov; demo date still a placeholder (4) | Other |
 | DEC-32 | Gate list | One list, G1–G32, numbered for stable references (the Due column gives run order); the plant goes in only after G20 (14) | Hybrid chosen |
 | DEC-33 | Who owns what | Leads named 5 Nov: Eli (Backend), Ca'Marion (Frontend), Megan (Design and QA), Kayden (Device). B7 goes to Megan and B14 to Kayden; Megan co-builds five frontend checkpoints (3.7) | Hybrid chosen |
+| DEC-34 | How the alerts job knows Refill was pressed | No new column: "Refill is pressed" is read as ml\_since\_refill under 80% of jar\_capacity\_ml, because Refill sets it to 0 (10.4). Decided 15 Dec with task cards B9 and B10 | Chosen (Kayden) |
+| DEC-35 | How long a water-now request waits | REQUEST\_EXPIRY\_H is 120 h, so a request made before a long weekend survives to the next school-day sync (about 95 h); expiry sets resolved\_at (10.3, 16.2). Decided 15 Dec | Chosen (Kayden) |
+| DEC-36 | Who builds reset-learning | POST /api/plants/:id/reset-learning is built by Eli as part of B11, and C9 merges after it (3.6, 11.7). Decided 15 Dec | Chosen (Kayden) |
+| DEC-37 | Water now and Refill on a plant with no stake | 409 with the new code no\_device, and nothing changes (10.3, 13.2). Contract change: needs all four leads | Proposed (Kayden), awaiting all four leads |
 
 ### 1.1 DEC-33 · Who owns what (settled 5 Nov)
 
@@ -298,7 +302,7 @@ November is the tightest stretch: A2 to A12 land in three working weeks around T
 | B8 | Claim and plant setup | Claim code links a stake; plant creation and the calibration guards work (8.5, 10.10) | 7 Dec |
 | B9 | Water now and refill | Requests reach the stake and come back delivered or refused (10.3) | 7 Dec |
 | B10 | Alerts engine | Every alert in 10.4 raises and clears | 7 Dec |
-| B11 | First learned model | The simple average drives the config by Fri 8 Jan (11.3) | 4 Jan |
+| B11 | First learned model | The simple average drives the config by Fri 8 Jan (11.3); POST /api/plants/:id/reset-learning works (11.7, DEC-36) | 4 Jan |
 | B7 | Species integration | Perenual names, photos, toxicity and care text cached into species (Megan builds, DEC-33) | 18 Jan |
 | B12 | Light model fitted | Regression stored with its version; used only once it beats the average (11.3) | 25 Jan |
 | B15 | User accounts | Register, log in, log out, sessions, hashed passwords (8.6) | 8 Mar |
@@ -1434,9 +1438,9 @@ When a stake is assigned to a plant (claim and setup, or PATCH /api/devices), it
 
 ### 10.3 Water-now queue
 
-- POST water-now creates a request with outcome "pending". If the plant already has a pending request, return 409 already\_pending. If the plant's stake is retired, return 409 device\_retired and create nothing. Refill (POST /api/plants/:id/refill) returns 409 device\_retired in the same case.
+- POST water-now creates a request with outcome "pending". If the plant already has a pending request, return 409 already\_pending. If the plant's stake is retired, return 409 device\_retired and create nothing. Refill (POST /api/plants/:id/refill) returns 409 device\_retired in the same case. A plant with no stake gets 409 no\_device from both, and nothing changes (DEC-37).
 - The request rides in every config reply as water\_request\_id until the stake's manual event for it arrives (10.1). The stake acts on each id once (7.3).
-- A request still pending after REQUEST\_EXPIRY\_H (placeholder 72 h, Open) is marked "expired" by the hourly job.
+- A request still pending after REQUEST\_EXPIRY\_H (120 h, DEC-35) is marked "expired" by the hourly job, with resolved\_at set to the time it expired. If the stake's manual event for it arrives later, 10.1 step 10 still records it as delivered or refused, because the stake did act on it.
 
 | State | Dashboard wording |
 | --- | --- |
@@ -1453,7 +1457,7 @@ The alerts job runs every 15 minutes. At most one alert of each type is open per
 
 | Alert | Raised when | Cleared when |
 | --- | --- | --- |
-| low\_water | reservoir\_low is true in the 2 latest readings, or ml\_since\_refill is at least 80% of jar\_capacity\_ml | Refill is pressed and the latest reading shows reservoir\_low false |
+| low\_water | reservoir\_low is true in the 2 latest readings, or ml\_since\_refill is at least 80% of jar\_capacity\_ml | Refill is pressed and the latest reading shows reservoir\_low false. "Refill is pressed" is read as ml\_since\_refill under 80% of jar\_capacity\_ml, because Refill sets it to 0 (DEC-34) |
 | low\_battery | battery\_mv is under 3,500 in the 2 latest readings | The latest reading is 3,600 or more |
 | low\_light | On each of the last 3 complete days in the owner's time zone, the number of hourly readings with lux of 2,000 or more is below species.light\_hours. Days with any null lux are skipped, not counted | Any complete day meets light\_hours |
 | device\_offline | More than 30 weekday hours since devices.last\_seen, counting only Monday–Friday hours in the owner's time zone. Not evaluated while the stake is retired | The next upload, or the stake being retired |
@@ -1831,8 +1835,8 @@ GET /api/plants/:id/model feeds the AI card. learned\_interval\_h and fit are nu
 | --- | --- | --- |
 | POST /api/plants | name, species\_id, device\_id (optional), dry\_raw, wet\_raw, target\_ml, jar\_capacity\_ml | 201 with the plant object; 422 calibration\_invalid (10.10) |
 | PATCH /api/plants/:id | any of name, target\_ml, jar\_capacity\_ml, dry\_raw + wet\_raw (together) | 200 with the plant object |
-| POST /api/plants/:id/water-now | none | 202 with the water\_request object; 409 already\_pending or device\_retired |
-| POST /api/plants/:id/refill | none | 200 with { "ml\_since\_refill": 0 }; 409 device\_retired |
+| POST /api/plants/:id/water-now | none | 202 with the water\_request object; 409 already\_pending, device\_retired or no\_device |
+| POST /api/plants/:id/refill | none | 200 with { "ml\_since\_refill": 0 }; 409 device\_retired or no\_device |
 | POST /api/plants/:id/reset-learning | dry\_raw, wet\_raw, reason (repot, moved, soil\_change, other) | 200 with { "learning\_epoch": 2, "epoch\_started\_at": "..." } |
 | POST /api/plants/:id/diagnose | multipart field image | 200 with the diagnosis (12.6); 413, 415, 503 |
 | GET /api/plants/:id/diagnoses | none | List of diagnoses, newest first |
@@ -1851,7 +1855,7 @@ GET /api/plants/:id/model feeds the AI card. learned\_interval\_h and fit are nu
 - **AI card:** under 3 valid cycles it shows "Typical for this plant: every X days" (species\_interval\_h ÷ 24, one decimal) and "Learning: N of 3 valid cycles (needs 4 waterings)". From 3 cycles it shows "Typical for this plant: every X days" and "Your pot reaches its watering point in about Y days" (effective\_interval\_h ÷ 24) side by side, the line "Based on your pot's own drying", and how many waterings it is based on. The card never says the schedule was adjusted: the stake waters when moisture crosses the threshold, and the learned interval only sets the minimum gap between waterings (11.1). Until B11 the card uses hardcoded values and looks the same.
 - **Water now:** disabled while a request is pending or sent, and while the stake is retired. Shows the wording for the request's state from 10.3.
 - **Retired stake:** the plant page says "This stake is retired, so it will not water" with a link to the Devices page. Water now and Refill are disabled. The Devices page shows Retire as a pause with an Undo.
-- **Reset learning and recalibrate:** both ask for new calibration numbers next to the stake's latest raw reading. Reset explains that history is kept but the schedule starts learning again; recalibrate explains that watering pauses until valid numbers are saved.
+- **Reset learning and recalibrate:** both ask for new calibration numbers next to the stake's latest raw reading. Reset explains that history is kept but the schedule starts learning again; recalibrate explains that the stake keeps its current numbers until valid new ones are saved, and gets the new ones at its next sync. (Watering does stop after "sensor replaced", which clears the numbers; the Devices page says so.)
 - **States:** every panel has a loading state, an error state with a retry button, and an empty state. No readings yet: "No readings yet. The stake reports at its next sync, usually 11:30–12:40 on a school day." No stake: "Assign a device." Not calibrated: "Enter calibration numbers so the stake can water."
 - **Offline:** when device\_offline is open, a banner at the top of the plant page says when the stake was last seen.
 - **Layout:** one column under 640 px wide, chart 240 px tall on a phone, touch targets at least 44 px.
@@ -2007,7 +2011,7 @@ Every number a builder needs, with its status. **Decided** means the team chose 
 | Cycle rules | Skip 2 h after watering; at least 12 readings; no gap over 2 h | Placeholder |
 | Model refit | Sundays 03:00 UTC | Placeholder |
 | Walk-forward start | Sixth valid cycle | Decided (DEC-26) |
-| REQUEST\_EXPIRY\_H | 72 h | Open |
+| REQUEST\_EXPIRY\_H | 120 h | Decided (DEC-35) |
 | Offline alert | More than 30 weekday hours without an upload; not evaluated while the stake is retired | Decided (DEC-14) |
 | Low battery alert | Under 3,500 mV twice; clears at 3,600 mV | Decided (DEC-14) |
 | Low water alert | Float low twice, or 80% of the jar used | Decided (DEC-14) |
