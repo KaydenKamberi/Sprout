@@ -191,111 +191,120 @@ def list_plants() -> list[dict]:
         session.close()
 
 
-@router.get("/api/plants/{plant_id}")
-def get_plant(plant_id: int) -> dict:
-    """One plant in full, with the derived fields (13.2)."""
-    session = get_session()
-    try:
-        plant = owned_plant(session, plant_id)
-        species = session.get(Species, plant.species_id)  # B1 has no relationship() helpers
-        account = session.get(Account, CURRENT_USER)
-        device = plant_device(session, plant.id)
-        latest = latest_reading(session, plant.id)
+def plant_body(session: Session, plant: Plant) -> dict:
+    """One plant in full, with the derived fields (13.2).
 
-        # reservoir.state comes from the float switch in the latest reading (13.2).
-        if latest is None:
-            state = "unknown"
-        elif latest.reservoir_low:
-            state = "refill"
-        else:
-            state = "ok"
+    Shared by GET /api/plants/{plant_id} and B8's create/edit replies (B8
+    Stop-and-ask 13, approved by Kayden), so the shapes cannot drift.
+    """
+    species = session.get(Species, plant.species_id)  # B1 has no relationship() helpers
+    account = session.get(Account, CURRENT_USER)
+    device = plant_device(session, plant.id)
+    latest = latest_reading(session, plant.id)
 
-        # The volume estimate: remaining ml against the last 14 days of waterings.
-        jar = plant.jar_capacity_ml
-        remaining_ml = float(jar) - float(plant.ml_since_refill or 0)
-        estimated_pct = round(remaining_ml / jar * 100) if jar else None
-        now = datetime.now(UTC).replace(tzinfo=None)
-        waterings_14 = list(
-            session.scalars(
-                select(Event).where(
-                    Event.plant_id == plant.id,
-                    Event.delivery == WATERING_DELIVERY,
-                    Event.device_time.is_not(None),
-                    Event.device_time >= now - timedelta(days=14),
-                )
-            )
-        )
-        if len(waterings_14) < 2:
-            estimated_days_left = None  # 13.2: null with fewer than 2 waterings
-        else:
-            ml_per_day = sum(float(e.volume_ml or 0) for e in waterings_14) / 14
-            estimated_days_left = round(remaining_ml / ml_per_day) if ml_per_day > 0 else None
+    # reservoir.state comes from the float switch in the latest reading (13.2).
+    if latest is None:
+        state = "unknown"
+    elif latest.reservoir_low:
+        state = "refill"
+    else:
+        state = "ok"
 
-        waterings_7 = session.scalar(
-            select(func.count())
-            .select_from(Event)
-            .where(
+    # The volume estimate: remaining ml against the last 14 days of waterings.
+    jar = plant.jar_capacity_ml
+    remaining_ml = float(jar) - float(plant.ml_since_refill or 0)
+    estimated_pct = round(remaining_ml / jar * 100) if jar else None
+    now = datetime.now(UTC).replace(tzinfo=None)
+    waterings_14 = list(
+        session.scalars(
+            select(Event).where(
                 Event.plant_id == plant.id,
                 Event.delivery == WATERING_DELIVERY,
                 Event.device_time.is_not(None),
-                Event.device_time >= now - timedelta(days=7),
+                Event.device_time >= now - timedelta(days=14),
             )
         )
+    )
+    if len(waterings_14) < 2:
+        estimated_days_left = None  # 13.2: null with fewer than 2 waterings
+    else:
+        ml_per_day = sum(float(e.volume_ml or 0) for e in waterings_14) / 14
+        estimated_days_left = round(remaining_ml / ml_per_day) if ml_per_day > 0 else None
 
-        return {
-            "id": plant.id,
-            "name": plant.name,
-            "species": {
-                "id": species.id,
-                "common_name": species.common_name,
-                "scientific_name": species.scientific_name,
-                "days_between_waterings": float(species.days_between_waterings),
-                "light_hours": float(species.light_hours),
-                "water_threshold_pct": float(species.water_threshold_pct),
-                "source_url": species.source_url,
-                "toxic_to_cats": bool(species.toxic_to_cats),
-                "toxic_to_dogs": bool(species.toxic_to_dogs),
-                "image_url": species.image_url,
-            },
-            "moisture_threshold": float(plant.moisture_threshold),
-            "target_ml": float(plant.target_ml),
-            "jar_capacity_ml": plant.jar_capacity_ml,
-            "dry_raw": plant.dry_raw,
-            "wet_raw": plant.wet_raw,
-            "calibrated": plant.dry_raw is not None and plant.wet_raw is not None,
-            "learning_epoch": plant.learning_epoch,
-            "epoch_started_at": iso_z(plant.epoch_started_at),
-            "device": (
-                None
-                if device is None
-                else {
-                    "id": device.id,
-                    "name": device.name,
-                    "serial": device.serial,
-                    "last_seen": iso_z(device.last_seen),
-                }
-            ),
-            "latest": (
-                None
-                if latest is None
-                else {
-                    "t": iso_z(latest.device_time),
-                    "moisture_pct": as_float(latest.moisture_pct),
-                    "lux": latest.lux,
-                    "battery_mv": latest.battery_mv,
-                    "time_status": latest.time_status,
-                }
-            ),
-            "reservoir": {
-                "state": state,
-                "estimated_pct": estimated_pct,
-                "estimated_days_left": estimated_days_left,
-            },
-            "waterings_last_7_days": waterings_7,
-            "light_hours_today": light_hours_today(session, account, plant.id),
-            "water_request": water_request_body(latest_request(session, plant.id)),
-            "is_simulated": bool(plant.is_simulated),
-        }
+    waterings_7 = session.scalar(
+        select(func.count())
+        .select_from(Event)
+        .where(
+            Event.plant_id == plant.id,
+            Event.delivery == WATERING_DELIVERY,
+            Event.device_time.is_not(None),
+            Event.device_time >= now - timedelta(days=7),
+        )
+    )
+
+    return {
+        "id": plant.id,
+        "name": plant.name,
+        "species": {
+            "id": species.id,
+            "common_name": species.common_name,
+            "scientific_name": species.scientific_name,
+            "days_between_waterings": float(species.days_between_waterings),
+            "light_hours": float(species.light_hours),
+            "water_threshold_pct": float(species.water_threshold_pct),
+            "source_url": species.source_url,
+            "toxic_to_cats": bool(species.toxic_to_cats),
+            "toxic_to_dogs": bool(species.toxic_to_dogs),
+            "image_url": species.image_url,
+        },
+        "moisture_threshold": float(plant.moisture_threshold),
+        "target_ml": float(plant.target_ml),
+        "jar_capacity_ml": plant.jar_capacity_ml,
+        "dry_raw": plant.dry_raw,
+        "wet_raw": plant.wet_raw,
+        "calibrated": plant.dry_raw is not None and plant.wet_raw is not None,
+        "learning_epoch": plant.learning_epoch,
+        "epoch_started_at": iso_z(plant.epoch_started_at),
+        "device": (
+            None
+            if device is None
+            else {
+                "id": device.id,
+                "name": device.name,
+                "serial": device.serial,
+                "last_seen": iso_z(device.last_seen),
+            }
+        ),
+        "latest": (
+            None
+            if latest is None
+            else {
+                "t": iso_z(latest.device_time),
+                "moisture_pct": as_float(latest.moisture_pct),
+                "lux": latest.lux,
+                "battery_mv": latest.battery_mv,
+                "time_status": latest.time_status,
+            }
+        ),
+        "reservoir": {
+            "state": state,
+            "estimated_pct": estimated_pct,
+            "estimated_days_left": estimated_days_left,
+        },
+        "waterings_last_7_days": waterings_7,
+        "light_hours_today": light_hours_today(session, account, plant.id),
+        "water_request": water_request_body(latest_request(session, plant.id)),
+        "is_simulated": bool(plant.is_simulated),
+    }
+
+
+@router.get("/api/plants/{plant_id}")
+def get_plant(plant_id: int) -> dict:
+    """One plant in full (13.2); the body comes from the shared plant_body helper."""
+    session = get_session()
+    try:
+        plant = owned_plant(session, plant_id)
+        return plant_body(session, plant)
     finally:
         session.close()
 

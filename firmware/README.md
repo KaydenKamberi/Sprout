@@ -94,6 +94,68 @@ the summary lines into the shared log.
   network blocks HTTPS. Try another network or another `TEST_URL`.
 - **Upload says the port is busy:** close the Serial Monitor (the bin icon on its panel) and upload again.
 
+## Running the sensor test (A3)
+
+The test reads the moisture sensor and the light sensor every 5 seconds, the same way the real
+stake will (spec 7.1), and prints one line each time. You read `dry_raw`, `wet_raw` and the
+light levels off these lines for gates G3, G4 and G5. The steps at the bench, and what to record,
+are in `tasks/A3.md`.
+
+Before you start: wire the breadboard as `tasks/A3.md` shows, power from USB only, battery
+unplugged. This test needs no `secrets.h`.
+
+### 1. Open the firmware folder
+
+Exactly as in step 1 of the G2 section above: **File > Open Folder…** and pick the **`firmware`** folder.
+
+### 2. Pick the sensor_test environment
+
+In the blue bar along the bottom of VS Code, click the environment name and choose
+**env:sensor_test** from the list at the top.
+
+### 3. Upload
+
+1. Plug the board in with a USB-C cable that carries data.
+2. Click **Upload**: the right-pointing arrow (→) in the bottom bar.
+3. Wait for **SUCCESS** in the panel that opens.
+4. Press the board's reset button (the tiny button marked **R**).
+
+### 4. Open the Serial Monitor
+
+Click the plug icon in the bottom bar (**Serial Monitor**). The speed (115200 baud) is set for
+you. You'll see the version line, then a new line every 5 seconds:
+
+```
+sensor_test 1.0
+Sprout sensor test (checkpoint A3 / gates G3, G4, G5)
+DRY_RAW and WET_RAW are not set (0), so no pct is printed.
+sensor_test 1.0 | #1 | raw 2031 2025 2028 2025 2024 -> median 2025 | lux 8200.0
+sensor_test 1.0 | #2 | raw 2030 2027 2026 2029 2025 -> median 2027 | lux 8190.8
+```
+
+What each part means:
+
+- **`sensor_test 1.0`:** the program's version. Copy it into the test log.
+- **`#2`:** the line number, so you can pick out five lines in a row (G4).
+- **`raw … -> median …`:** the five moisture samples and their middle value. **The median is
+  the number you record:** in dry soil it is `dry_raw`, in soaked soil `wet_raw`. Drier soil
+  reads higher.
+- **`lux`:** the light level. **`lux null`** means the board couldn't talk to the light sensor:
+  check its four wires (VCC to 3V3, GND, SDA to D4, SCL to D5) and press reset.
+- **`pct`:** only appears once you have typed your numbers into `DRY_RAW` and `WET_RAW` at the
+  top of `src/sensor_test/sensor_test.cpp` and uploaded again (card A3, step 11). Save the file
+  with **Ctrl+S** first. If the reading is far outside your dry-to-wet range, you see
+  **`SENSOR FAULT`** instead of `pct`.
+
+### If something goes wrong
+
+- **Upload says the port is busy:** close the Serial Monitor (the bin icon on its panel) and
+  upload again. Always close it before uploading.
+- **The build fails with "DRY_RAW must be larger than WET_RAW":** the two numbers are swapped.
+  `DRY_RAW` is the bigger one.
+- **No port appears, or Windows shows "Device Descriptor Request Failed":** use the **BOOT**
+  button trick from the G2 section above.
+
 ## Running the pump test (A5)
 
 The pump test switches the pump MOSFET on pin D10, one key at a time, so you can prove the
