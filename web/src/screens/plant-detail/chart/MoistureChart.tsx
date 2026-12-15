@@ -22,6 +22,7 @@ import {
   GAP_LABEL_TEXT,
   hiddenTable,
   ownerTicks,
+  thresholdY,
   usablePoints,
   wateringMarkers,
 } from "./chartData";
@@ -142,11 +143,12 @@ export default function MoistureChart({ plantId, moistureThreshold }: { plantId:
               domain={["dataMin", "dataMax"]}
               ticks={ticks.map((tick) => tick.tMs)}
               tickFormatter={(tMs: number) => tickMap.get(tMs) ?? ""}
+              interval={0}
               className="chart-axis"
             />
             <YAxis domain={[AXIS_MIN, AXIS_MAX]} ticks={[0, 25, 50, 75, 100]} className="chart-axis" width={34} />
             <Tooltip content={<ChartTooltip timezone={timezone} />} />
-            <ReferenceLine y={moistureThreshold} className="chart-threshold" />
+            <ReferenceLine y={thresholdY(moistureThreshold)} className="chart-threshold" />
             {markers.map((marker, index) => (
               <ReferenceLine
                 key={`${marker.tMs}-${index}`}

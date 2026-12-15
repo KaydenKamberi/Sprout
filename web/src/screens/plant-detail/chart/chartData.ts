@@ -17,6 +17,14 @@ import type { PlantReading, ReadingGap, WateringEvent } from "../../../api/types
 export const CHART_DAYS = 14;
 export const AXIS_MIN = 0;
 export const AXIS_MAX = 100;
+
+// 13.3: the dashed horizontal line is drawn at the plant's own
+// moisture_threshold. A function so the value the chart draws is tested
+// (card test 6) instead of inlined in the component.
+export function thresholdY(moistureThreshold: number): number {
+  return moistureThreshold;
+}
+
 const BREAK_MS = 3 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

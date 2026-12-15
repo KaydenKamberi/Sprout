@@ -10,6 +10,7 @@ import {
   formatChartTime,
   hiddenTable,
   ownerTicks,
+  thresholdY,
   usablePoints,
   wateringMarkers,
 } from "./chartData";
@@ -145,6 +146,16 @@ describe("axis", () => {
   it("is fixed at 0-100", () => {
     expect(AXIS_MIN).toBe(0);
     expect(AXIS_MAX).toBe(100);
+  });
+
+  it("draws the threshold line at the plant's moisture_threshold", () => {
+    expect(thresholdY(30.0)).toBe(30.0);
+    expect(thresholdY(45)).toBe(45);
+  });
+
+  it("keeps a threshold set to the axis bounds inside the drawn range", () => {
+    expect(thresholdY(AXIS_MIN)).toBe(AXIS_MIN);
+    expect(thresholdY(AXIS_MAX)).toBe(AXIS_MAX);
   });
 });
 

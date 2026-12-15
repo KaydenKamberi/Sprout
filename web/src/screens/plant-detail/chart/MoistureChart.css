@@ -6,7 +6,7 @@ borrow Megan's D4 theme variables (index.css) so light and dark both work. */
 .moisture-chart {
   /* placeholder palette — swap these when D3 lands */
   --chart-line: var(--accent); /* the moisture line itself */
-  --chart-threshold: var(--block-a); /* dashed threshold line */
+  --chart-threshold: var(--muted); /* dashed threshold line (review: block-a vanished in dark mode) */
   --chart-marker-ok: var(--leaf2); /* watering delivered ok */
   --chart-marker-problem: var(--block-a); /* failed or refused watering */
   --chart-marker-unchecked: var(--leaf2); /* draws like ok until C3 Q2 */
@@ -14,6 +14,13 @@ borrow Megan's D4 theme variables (index.css) so light and dark both work. */
   --chart-tick: var(--muted); /* axis tick text */
 
   display: block;
+}
+
+/* Review fix: dark mode's block-a (#33261c) is invisible on the dark page,
+so the failed or refused marker switches to a colour that shows. Still
+placeholders until D3 (stop-and-ask Q1). */
+[data-theme="dark"] .moisture-chart {
+  --chart-marker-problem: var(--text);
 }
 
 /* 13.3 Layout: the chart is 240 px tall on a phone. */
@@ -77,10 +84,17 @@ dotted with its own variable (C3 Q2). */
   stroke: none;
 }
 
-/* Axis tick text. */
+/* Axis tick text. interval={0} (review fix) draws every 2-day tick on a
+phone; the smaller size keeps the labels from crowding there. */
 .moisture-chart .recharts-cartesian-axis-tick text {
   fill: var(--chart-tick);
   font-size: 11px;
+}
+
+@media (max-width: 640px) {
+  .moisture-chart .recharts-cartesian-axis-tick text {
+    font-size: 9px;
+  }
 }
 
 /* Tooltip: text, soil moisture index and the "time estimated" note (13.4).
