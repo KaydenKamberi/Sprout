@@ -237,7 +237,7 @@ export interface DismissResult {
 
 export interface Device {
   id: number;
-  name: string;
+  name: string | null;
   serial: string;
   plant_id: number | null;
   firmware_version: string;
