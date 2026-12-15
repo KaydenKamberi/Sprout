@@ -105,7 +105,7 @@ export interface WaterRequest {
 
 export interface DeviceWithLastSeen {
   id: number;
-  name: string;
+  name: string | null;
   serial: string;
   last_seen: IsoDateTime | null;
 }
