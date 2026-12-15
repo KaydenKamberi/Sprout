@@ -23,6 +23,7 @@ from app.api.plants import router as plants_router
 from app.api.readings import router as readings_router
 from app.api.setup import router as setup_router
 from app.api.species import router as species_router
+from app.api.water import router as water_router
 from app.errors import INVALID_BODY, INVALID_BODY_MESSAGE, ApiError, api_error_handler, error_body
 from app.jobs.scheduler import shutdown_scheduler, start_scheduler
 
@@ -61,6 +62,8 @@ app.include_router(devices_router)
 # B8: claim and plant setup; one include_router line, as the card allows.
 app.include_router(setup_router)
 app.include_router(alerts_router)
+# B9: Water now and refill; one include_router line, as the card allows.
+app.include_router(water_router)
 
 
 # B16: the built dashboard (spec 5.1). The built React files in web/dist are served by

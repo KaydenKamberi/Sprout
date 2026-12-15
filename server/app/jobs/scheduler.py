@@ -16,6 +16,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
 from app.jobs.backup import run_backup
+from app.water_requests import run_request_expiry
 
 logger = logging.getLogger("sprout.scheduler")
 
@@ -41,6 +42,17 @@ def register_jobs(scheduler: BackgroundScheduler) -> None:
         CronTrigger(hour=10, minute=0, timezone=UTC),
         id="database_backup",
         name="Database backup (spec 15.2)",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
+
+    # Request expiry: hourly (spec 10.5), REQUEST_EXPIRY_H = 120 h (DEC-35, task card B9).
+    scheduler.add_job(
+        run_request_expiry,
+        CronTrigger(minute=0, timezone=UTC),
+        id="request_expiry",
+        name="Request expiry (spec 10.5)",
         replace_existing=True,
         max_instances=1,
         coalesce=True,
