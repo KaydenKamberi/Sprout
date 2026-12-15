@@ -2,6 +2,7 @@ import "./PlantDetailScreen.css";
 import { useParams } from "react-router";
 import { errorMessage } from "../../api/client";
 import { usePlant, usePlantAlerts } from "../../api/hooks";
+import MoistureChart from "./chart/MoistureChart";
 import type { Alert, LatestReading, PlantDetail } from "../../api/types";
 
 // --- Plain decision functions (card C2: pulled out of the screen so tests
@@ -135,8 +136,11 @@ export default function PlantDetailScreen() {
           ))}
         </ul>
       )}
+      {/* C3: the 14-day moisture chart (this screen change is the only one
+      the card allows here). */}
+      <MoistureChart plantId={plant.id} moistureThreshold={plant.moisture_threshold} />
       <div className="block">
-        <span className="ph-chip">Chart, stat cards, water now and the learning model arrive with C3</span>
+        <span className="ph-chip">Stat cards, water now and the learning model arrive with later cards</span>
       </div>
     </section>
   );
