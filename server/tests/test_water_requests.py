@@ -31,7 +31,9 @@ def iso(t: datetime) -> str:
 
 
 def make_request(db_session, plant_id, *, requested_at, **over) -> WaterRequest:
-    request = WaterRequest(plant_id=plant_id, requested_at=requested_at, outcome="pending", **over)
+    request = WaterRequest(
+        plant_id=plant_id, requested_at=requested_at, **{"outcome": "pending", **over}
+    )
     db_session.add(request)
     db_session.commit()
     return request

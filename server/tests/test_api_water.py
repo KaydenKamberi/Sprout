@@ -110,6 +110,7 @@ def make_device(db_session, account, plant=None, *, key=KEY, retired=False) -> D
         key_hash=hash_device_key(key) if key is not None else "x",
         account_id=account.id if account else None,
         plant_id=plant.id if plant else None,
+        ml_per_s=Decimal("3.0"),
         retired_at=now() if retired else None,
     )
     db_session.add(device)
@@ -174,7 +175,6 @@ def manual_event(device: Device, n: int, request_id: int, delivery: str) -> dict
         "trigger": "manual",
         "request_id": request_id,
         "moisture_before": 28.1,
-        "volume_ml": 25.0,
         "delivery": delivery,
     }
 
@@ -294,7 +294,8 @@ def test_the_round_trip_pending_sent_delivered(db_session, client):
     fresh(db_session)
     row = db_session.get(WaterRequest, request_id)
     assert row.outcome == "delivered" and row.resolved_at is not None
-    assert db_session.get(Plant, plant.id).ml_since_refill == Decimal("25.0")
+    # ingest step 9: 8400 ms at 3.0 ml/s adds 25.2 ml to the jar estimate.
+    assert db_session.get(Plant, plant.id).ml_since_refill == Decimal("25.2")
 
     fourth = post_upload(client, device, upload_body(device, 4))
     assert fourth.status_code == 200

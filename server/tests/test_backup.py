@@ -273,7 +273,7 @@ def test_scheduler_starts_only_with_the_flag(monkeypatch):
     try:
         started = scheduler_module.start_scheduler()
         assert started is not None and started.running
-        assert [job.id for job in started.get_jobs()] == ["database_backup"]
+        assert {job.id for job in started.get_jobs()} == {"database_backup", "request_expiry"}
     finally:
         scheduler_module.shutdown_scheduler()
     assert scheduler_module.get_scheduler() is None
